@@ -1,0 +1,24 @@
+# Dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# Next.js build & caches
+/.next/
+/out/
+/build
+
+# TypeScript incremental cache
+*.tsbuildinfo
+next-env.d.ts
+
+# Vercel
+/.vercel
+
+# Environment secrets
+.env
+.env*.local
+
+# OS / editor noise
+.DS_Store
+Thumbs.db

@@ -1,0 +1,52 @@
+# Ourel Ads — Five High-Contrast Watertight 3D Sculta Pipeline Icons (assets/models/ourel-icons.sculta)
+smooth(42)
+
+# O — Outreach / Understand: Gimbal rings + luminous crystal core
+icon_o_core = icosphere(0.30, subdiv=1)
+  | mat("violet_index", color=(0.58, 0.30, 0.99), metallic=0.30, roughness=0.16, emissive=(0.50, 0.22, 0.94), emissive_strength=1.2)
+  | unwrap() | pivot((0, 0, 0))
+icon_o_ring_a = torus(0.58, 0.055, segs=48, rings=16) | rot(90, 0, 0)
+  | mat("brushed_steel", color=(0.86, 0.88, 0.94), metallic=0.95, roughness=0.14)
+  | unwrap() | pivot((0, 0, 0))
+icon_o_ring_b = torus(0.76, 0.048, segs=48, rings=16) | rot(62, 28, 0)
+  | mat("champagne_violet", color=(0.72, 0.58, 0.98), metallic=0.90, roughness=0.18, emissive=(0.28, 0.14, 0.65), emissive_strength=0.45)
+  | unwrap() | pivot((0, 0, 0))
+
+# U — Understanding / Strategise: Two tightly centered interlocking involute gears (12T : 16T)
+icon_u_gear_a = gear(12, module=0.058, h=0.20, bore=0.12) | rot(90, 0, 0) | move(-0.42, 0, 0)
+  | mat("brushed_steel", color=(0.86, 0.88, 0.94), metallic=0.95, roughness=0.15)
+  | unwrap() | pivot((-0.42, 0, 0))
+icon_u_gear_b = gear(16, module=0.058, h=0.18, bore=0.16) | rot(90, 0, 0) | move(0.392, 0, 0)
+  | mat("champagne_violet", color=(0.72, 0.56, 0.98), metallic=0.90, roughness=0.18, emissive=(0.26, 0.14, 0.62), emissive_strength=0.4)
+  | unwrap() | pivot((0.392, 0, 0))
+
+# R — Reach / Create: Bright parabolic dish facing forward-up with symmetric pulsing signal toruses
+icon_r_dish = revolve([(0.0, 0.0), (0.34, 0.06), (0.56, 0.24), (0.58, 0.28), (0.28, 0.14), (0.0, 0.06), (0.0, 0.0)], segs=48)
+  | rot(70, 0, 0) | move(0, 0.20, -0.18)
+  | mat("brushed_steel", color=(0.84, 0.86, 0.92), metallic=0.92, roughness=0.16)
+  | unwrap() | pivot((0, 0.20, -0.18))
+icon_r_wave_1 = torus(0.30, 0.042, segs=40, rings=12) | rot(70, 0, 0) | move(0, -0.16, 0.08)
+  | mat("violet_index", color=(0.62, 0.36, 0.99), metallic=0.40, roughness=0.20, emissive=(0.56, 0.28, 0.96), emissive_strength=1.25)
+  | unwrap() | pivot((0, -0.16, 0.08))
+icon_r_wave_2 = torus(0.50, 0.036, segs=40, rings=12) | rot(70, 0, 0) | move(0, -0.34, 0.20)
+  | mat("champagne_violet", color=(0.76, 0.66, 0.99), metallic=0.88, roughness=0.18, emissive=(0.35, 0.18, 0.78), emissive_strength=0.5)
+  | unwrap() | pivot((0, -0.34, 0.20))
+
+# E — Engagement / Produce: Bright gunmetal slate body + hinged violet cinema clapper bar
+icon_e_slate = box(1.12, 0.18, 0.74, at=(0, 0, -0.14)) | bevel(all, 0.03, segs=2)
+  | mat("brushed_steel", color=(0.72, 0.74, 0.82), metallic=0.88, roughness=0.22)
+  | unwrap() | pivot((0, 0, -0.14))
+icon_e_clapper = box(1.12, 0.19, 0.16, at=(0, 0, 0.36)) | bevel(all, 0.025, segs=2)
+  | mat("violet_index", color=(0.60, 0.32, 0.99), metallic=0.42, roughness=0.20, emissive=(0.52, 0.24, 0.92), emissive_strength=1.1)
+  | unwrap() | pivot((-0.54, 0, 0.30))
+
+# L — Loyalty / Deliver: Twin orbital rings counter-orbiting diamond prism core
+icon_l_ring_a = torus(0.66, 0.055, segs=48, rings=16) | rot(36, 32, 0)
+  | mat("brushed_steel", color=(0.86, 0.88, 0.94), metallic=0.95, roughness=0.14)
+  | unwrap() | pivot((0, 0, 0))
+icon_l_ring_b = torus(0.66, 0.055, segs=48, rings=16) | rot(-36, -32, 0)
+  | mat("champagne_violet", color=(0.72, 0.56, 0.98), metallic=0.90, roughness=0.18, emissive=(0.28, 0.14, 0.68), emissive_strength=0.45)
+  | unwrap() | pivot((0, 0, 0))
+icon_l_core = cone(0.24, 0.0, 0.36, segs=8) | add(cone(0.24, 0.0, 0.36, segs=8) | rot(180, 0, 0))
+  | mat("violet_index", color=(0.62, 0.36, 0.99), metallic=0.35, roughness=0.16, emissive=(0.56, 0.28, 0.96), emissive_strength=1.25)
+  | unwrap() | pivot((0, 0, 0))

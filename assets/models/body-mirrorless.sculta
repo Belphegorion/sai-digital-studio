@@ -1,0 +1,45 @@
+# Ourel Ads — Stage 2: Full-Frame Mirrorless Hybrid Body with Smooth Normals & LSCM UVs
+smooth(42)
+
+_mir_core = box(1.54, 0.46, 0.88, at=(0.04, 0.29, -0.02)) | bevel(vertical, 0.08, segs=4) | bevel(top_rim, 0.025, segs=2)
+_mir_collar = cyl(0.425, 0.045, segs=64) | rot(90, 0, 0) | move(0, 0.052, 0)
+mirrorless_chassis = _mir_core | add(_mir_collar)
+  | mat("mir_alloy", color=(0.16, 0.16, 0.20), metallic=0.72, roughness=0.36)
+  | unwrap()
+  | pivot((0.04, 0.29, -0.02))
+
+_grip_col = cyl(0.18, 0.80, segs=48, at=(-0.66, 0.16, -0.04))
+_grip_wing = box(0.24, 0.34, 0.80, at=(-0.64, 0.24, -0.04)) | bevel(all, 0.05, segs=3)
+mirrorless_grip = _grip_col | add(_grip_wing)
+  | mat("knurled_rubber", color=(0.11, 0.11, 0.13), metallic=0.15, roughness=0.78)
+  | unwrap()
+  | pivot((-0.65, 0.20, -0.04))
+
+_evf_bridge = loft([
+  (0.425, [(-0.34, 0.08), (0.34, 0.08), (0.34, 0.50), (-0.34, 0.50)]),
+  (0.68, [(-0.22, 0.16), (0.22, 0.16), (0.24, 0.52), (-0.24, 0.52)])
+], segs=24)
+_evf_cup = cyl(0.14, 0.14, segs=32) | rot(90, 0, 0) | move(0, 0.56, 0.54)
+_hotshoe = box(0.26, 0.22, 0.03, at=(0, 0.34, 0.70))
+mirrorless_evf_housing = _evf_bridge | add(_evf_cup) | add(_hotshoe)
+  | mat("anodized_slate", color=(0.18, 0.18, 0.22), metallic=0.75, roughness=0.32)
+  | unwrap()
+  | pivot((0, 0.34, 0.54))
+
+_dial_r1 = cyl(0.13, 0.075, segs=48, at=(-0.44, 0.32, 0.46))
+_dial_l1 = cyl(0.14, 0.085, segs=48, at=(0.54, 0.28, 0.465))
+_dial_front = cyl(0.08, 0.04, segs=32) | rot(90, 0, 0) | move(-0.66, 0.005, 0.24)
+mirrorless_dials = _dial_r1 | add(_dial_l1) | add(_dial_front)
+  | mat("brushed_steel", color=(0.76, 0.78, 0.82), metallic=0.92, roughness=0.20)
+  | unwrap()
+  | pivot((0, 0.30, 0.46))
+
+mirrorless_shutter_button = cyl(0.055, 0.04, segs=32, at=(-0.65, 0.12, 0.41)) | rot(-18, 0, 0)
+  | mat("violet_shutter", color=(0.52, 0.26, 0.94), metallic=0.55, roughness=0.26)
+  | unwrap()
+  | pivot((-0.65, 0.12, 0.41))
+
+mirrorless_lcd_screen = box(1.04, 0.06, 0.68, at=(0.08, 0.555, -0.04)) | bevel(all, 0.02, segs=2)
+  | mat("anodized_black", color=(0.10, 0.10, 0.12), metallic=0.65, roughness=0.22)
+  | unwrap()
+  | pivot((0.08, 0.555, -0.04))

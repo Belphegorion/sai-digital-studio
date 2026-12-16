@@ -1,0 +1,51 @@
+# Ourel Ads — Stage 3: Vintage Brass & Silver Rangefinder Film Camera with Smooth Normals & LSCM UVs
+smooth(42)
+def pill(w, d, h, x=0, y=0, z=0) = box(w, d, h, at=(x, y, z)) | bevel(vertical, d * 0.48, segs=8)
+
+_rf_core = pill(1.84, 0.42, 0.56, 0.06, 0.25, -0.05)
+_rf_collar = cyl(0.375, 0.04, segs=64) | rot(90, 0, 0) | move(0, 0.04, 0)
+rangefinder_chassis_leather = _rf_core | add(_rf_collar)
+  | mat("rf_vulcanite", color=(0.10, 0.10, 0.12), metallic=0.1, roughness=0.80)
+  | unwrap()
+  | pivot((0.06, 0.25, -0.05))
+
+_tp_pill = pill(1.84, 0.42, 0.19, 0.06, 0.25, 0.332)
+_vf_cut = box(0.20, 0.12, 0.11, at=(0.68, 0.04, 0.332))
+_il_cut = box(0.13, 0.12, 0.11, at=(0.43, 0.04, 0.332))
+rangefinder_top_plate = _tp_pill | cut(_vf_cut) | cut(_il_cut)
+  | mat("rf_silver_chrome", color=(0.84, 0.85, 0.88), metallic=0.94, roughness=0.18)
+  | unwrap()
+  | pivot((0.06, 0.25, 0.332))
+
+rangefinder_base_plate = pill(1.84, 0.42, 0.10, 0.06, 0.25, -0.386)
+  | mat("rf_silver_chrome", color=(0.84, 0.85, 0.88), metallic=0.94, roughness=0.18)
+  | unwrap()
+  | pivot((0.06, 0.25, -0.386))
+
+rangefinder_vf_glass = box(0.18, 0.04, 0.095, at=(0.68, 0.045, 0.332))
+  | mat("optical_glass_coated", color=(0.76, 0.68, 0.98), metallic=0.08, roughness=0.05, transmission=0.88, ior=1.58)
+  | unwrap()
+  | pivot((0.68, 0.045, 0.332))
+
+rangefinder_illum_glass = box(0.11, 0.04, 0.095, at=(0.43, 0.045, 0.332))
+  | mat("optical_glass", color=(0.90, 0.90, 0.96), metallic=0.05, roughness=0.10, transmission=0.85, ior=1.52)
+  | unwrap()
+  | pivot((0.43, 0.045, 0.332))
+
+rangefinder_shutter_dial = cyl(0.12, 0.075, segs=48, at=(-0.28, 0.25, 0.465))
+  | mat("rf_silver_chrome", color=(0.84, 0.85, 0.88), metallic=0.94, roughness=0.18)
+  | unwrap()
+  | pivot((-0.28, 0.25, 0.465))
+
+_adv_hub = cyl(0.095, 0.06, segs=36, at=(-0.62, 0.25, 0.455))
+_adv_arm = box(0.22, 0.055, 0.025) | rot(0, 0, 26) | move(-0.54, 0.29, 0.468)
+_shutter_collar = cyl(0.055, 0.05, segs=24, at=(-0.62, 0.25, 0.495))
+rangefinder_advance_lever = _adv_hub | add(_adv_arm) | add(_shutter_collar)
+  | mat("rf_silver_chrome", color=(0.84, 0.85, 0.88), metallic=0.94, roughness=0.18)
+  | unwrap()
+  | pivot((-0.62, 0.25, 0.465))
+
+rangefinder_rewind_crank = cyl(0.105, 0.07, segs=36) | rot(0, 10, 0) | move(0.76, 0.25, 0.465)
+  | mat("rf_silver_chrome", color=(0.84, 0.85, 0.88), metallic=0.94, roughness=0.18)
+  | unwrap()
+  | pivot((0.76, 0.25, 0.465))

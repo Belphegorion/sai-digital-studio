@@ -1,0 +1,57 @@
+# Ourel Ads — Stage 1: Modular Digital Cinema Body with Smooth Normals & LSCM UVs
+smooth(42)
+
+_cin_core = box(1.14, 1.36, 1.06, at=(0, 0.75, -0.02)) | bevel(all, 0.06, segs=3)
+_cin_mount_collar = cyl(0.415, 0.06, segs=64) | rot(90, 0, 0) | move(0, 0.05, 0)
+_cin_vents = [box(1.18, 0.05, 0.56, at=(0, 0.45 + i*0.14, -0.02)) for i in range(4)]
+cinema_chassis = _cin_core | add(_cin_mount_collar) | cut(_cin_vents)
+  | mat("cin_magnesium", color=(0.14, 0.14, 0.17), metallic=0.72, roughness=0.38)
+  | unwrap()
+  | pivot((0, 0.75, -0.02))
+
+_tp_base = box(1.06, 1.24, 0.08, at=(0, 0.74, 0.555)) | bevel(vertical, 0.04, segs=2)
+_tp_holes = [cyl(0.032, 0.12, segs=16, at=(-0.34 + (i % 4)*0.226, 0.30 + floor(i / 4)*0.28, 0.555)) for i in range(16)]
+cinema_top_plate = _tp_base | cut(_tp_holes)
+  | mat("anodized_slate", color=(0.18, 0.18, 0.22), metallic=0.82, roughness=0.28)
+  | unwrap()
+  | pivot((0, 0.74, 0.555))
+
+_h_front = box(0.20, 0.16, 0.28, at=(0, 0.28, 0.73)) | bevel(vertical, 0.03, segs=2)
+_h_rear = box(0.20, 0.18, 0.28, at=(0, 1.18, 0.73)) | bevel(vertical, 0.03, segs=2)
+_h_bar = box(0.24, 1.18, 0.13, at=(0, 0.66, 0.89)) | bevel(all, 0.035, segs=3)
+cinema_handle = _h_front | add(_h_rear) | add(_h_bar)
+  | mat("knurled_rubber", color=(0.12, 0.12, 0.15), metallic=0.22, roughness=0.68)
+  | unwrap()
+  | pivot((0, 0.72, 0.82))
+
+_rod_l = cyl(0.046, 1.56, segs=32) | rot(90, 0, 0) | move(-0.27, 0.22, -0.64)
+_rod_r = cyl(0.046, 1.56, segs=32) | rot(90, 0, 0) | move(0.27, 0.22, -0.64)
+_bridge = box(0.84, 0.52, 0.15, at=(0, 0.52, -0.62)) | bevel(all, 0.025, segs=2)
+cinema_matte_rails = _bridge | add(_rod_l) | add(_rod_r)
+  | mat("brushed_steel", color=(0.68, 0.70, 0.75), metallic=0.92, roughness=0.22)
+  | unwrap()
+  | pivot((0, 0.35, -0.63))
+
+_grip_arm = box(0.18, 0.20, 0.26, at=(-0.66, 0.38, -0.05)) | bevel(all, 0.025, segs=2)
+_grip_body = cyl(0.125, 0.74, segs=32, at=(-0.78, 0.36, -0.18)) | rot(-8, 12, 0)
+cinema_side_grip = _grip_arm | add(_grip_body)
+  | mat("textured_grip", color=(0.11, 0.11, 0.13), metallic=0.15, roughness=0.78)
+  | unwrap()
+  | pivot((-0.74, 0.36, -0.14))
+
+cinema_rec_button = cyl(0.045, 0.045, segs=24, at=(-0.75, 0.24, 0.21)) | rot(-20, 0, 0)
+  | mat("cinema_rec", color=(0.56, 0.22, 0.96), metallic=0.3, roughness=0.28, emissive=(0.52, 0.20, 0.95), emissive_strength=1.5)
+  | unwrap()
+  | pivot((-0.75, 0.24, 0.21))
+
+cinema_battery_pack = box(0.82, 0.34, 0.88, at=(0, 1.62, -0.04)) | bevel(all, 0.045, segs=2)
+  | mat("battery_graphite", color=(0.16, 0.16, 0.20), metallic=0.45, roughness=0.46)
+  | unwrap()
+  | pivot((0, 1.62, -0.04))
+
+_mon_arm = box(0.14, 0.16, 0.12, at=(0.63, 0.56, 0.16))
+_mon_frame = box(0.08, 0.82, 0.54, at=(0.74, 0.56, 0.16)) | bevel(all, 0.025, segs=2)
+cinema_monitor = _mon_arm | add(_mon_frame)
+  | mat("anodized_black", color=(0.14, 0.14, 0.17), metallic=0.72, roughness=0.35)
+  | unwrap()
+  | pivot((0.68, 0.56, 0.16))

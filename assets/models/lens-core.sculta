@@ -1,0 +1,110 @@
+# Ourel Ads — Watertight Optical Hero Lens Core with Smooth Normals & LSCM UVs
+smooth(42)
+
+lens_mount = revolve([
+  (0.30, -0.044), (0.39, -0.044), (0.39, 0.022), (0.35, 0.022), (0.35, 0.072), (0.30, 0.072), (0.30, -0.044)
+], segs=64) | rot(90, 0, 0)
+  | add([box(0.05, 0.035, 0.04, at=(0.375 * cos(2*pi*i/4), 0.028, 0.375 * sin(2*pi*i/4))) | rot(0, i*90, 0) for i in range(4)])
+  | mat("brushed_steel", color=(0.76, 0.78, 0.82), metallic=0.92, roughness=0.22)
+  | unwrap()
+  | pivot((0, 0.0, 0))
+
+lens_mount_index = cyl(0.013, 0.018, segs=24) | move(0, -0.095, 0.434)
+  | mat("violet_index", color=(0.48, 0.24, 0.92), metallic=0.25, roughness=0.35, emissive=(0.45, 0.2, 0.85), emissive_strength=1.4)
+  | unwrap()
+  | pivot((0, -0.095, 0))
+
+lens_barrel_rear = revolve([
+  (0.302, 0.052), (0.402, 0.052), (0.420, 0.085), (0.420, 0.26), (0.40, 0.308), (0.302, 0.308), (0.302, 0.052)
+], segs=64) | rot(90, 0, 0)
+  | mat("anodized_black", color=(0.14, 0.14, 0.17), metallic=0.80, roughness=0.32)
+  | unwrap()
+  | pivot((0, -0.18, 0))
+
+_ap_base = revolve([
+  (0.395, 0.312), (0.435, 0.312), (0.445, 0.33), (0.445, 0.428), (0.435, 0.448), (0.395, 0.448), (0.395, 0.312)
+], segs=64) | rot(90, 0, 0)
+_ap_flutes = [box(0.022, 0.095, 0.03, at=(0.442 * cos(2*pi*i/32), -0.38, 0.442 * sin(2*pi*i/32))) | rot(0, -i*360/32, 0) for i in range(32)]
+ring_aperture = _ap_base | add(_ap_flutes)
+  | mat("knurled_rubber", color=(0.14, 0.14, 0.17), metallic=0.22, roughness=0.68)
+  | unwrap()
+  | pivot((0, -0.38, 0))
+
+lens_barrel_mid = revolve([
+  (0.31, 0.452), (0.42, 0.452), (0.448, 0.49), (0.448, 0.62), (0.43, 0.638), (0.31, 0.638), (0.31, 0.452)
+], segs=64) | rot(90, 0, 0)
+  | mat("anodized_slate", color=(0.18, 0.18, 0.22), metallic=0.84, roughness=0.28)
+  | unwrap()
+  | pivot((0, -0.54, 0))
+
+lens_trim_ring = pipe(0.468, 0.450, 0.024, segs=64) | rot(90, 0, 0) | move(0, -0.49, 0)
+  | mat("champagne_violet", color=(0.68, 0.62, 0.82), metallic=0.95, roughness=0.18)
+  | unwrap()
+  | pivot((0, -0.49, 0))
+
+_foc_base = revolve([
+  (0.35, 0.642), (0.458, 0.642), (0.468, 0.67), (0.468, 0.89), (0.458, 0.918), (0.35, 0.918), (0.35, 0.642)
+], segs=64) | rot(90, 0, 0)
+_foc_ribs = [box(0.024, 0.21, 0.028, at=(0.466 * cos(2*pi*i/40), -0.78, 0.466 * sin(2*pi*i/40))) | rot(0, -i*360/40, 0) for i in range(40)]
+ring_focus = _foc_base | add(_foc_ribs)
+  | mat("knurled_rubber", color=(0.14, 0.14, 0.17), metallic=0.22, roughness=0.68)
+  | unwrap()
+  | pivot((0, -0.78, 0))
+
+lens_barrel_front = revolve([
+  (0.382, 0.922), (0.45, 0.922), (0.48, 0.96), (0.48, 1.12), (0.46, 1.15), (0.41, 1.15), (0.39, 1.07), (0.382, 0.922)
+], segs=64) | rot(90, 0, 0)
+  | mat("anodized_black", color=(0.14, 0.14, 0.17), metallic=0.80, roughness=0.32)
+  | unwrap()
+  | pivot((0, -1.03, 0))
+
+_hood_shell = revolve([
+  (0.484, 1.08), (0.515, 1.08), (0.542, 1.16), (0.552, 1.38), (0.530, 1.39), (0.502, 1.36), (0.484, 1.16), (0.484, 1.08)
+], segs=64) | rot(90, 0, 0)
+_hood_cut_l = cyl(0.34, 0.50, segs=32) | rot(90, 0, 0) | rot(0, 0, 90) | move(-0.60, -1.49, 0)
+_hood_cut_r = cyl(0.34, 0.50, segs=32) | rot(90, 0, 0) | rot(0, 0, 90) | move(0.60, -1.49, 0)
+lens_hood = _hood_shell | cut(_hood_cut_l) | cut(_hood_cut_r)
+  | mat("matte_hood", color=(0.10, 0.10, 0.13), metallic=0.35, roughness=0.58)
+  | unwrap()
+  | pivot((0, -1.24, 0))
+
+glass_front = revolve([
+  (0.0, 1.045), (0.18, 1.042), (0.30, 1.028), (0.376, 1.005), (0.376, 0.965), (0.28, 0.975), (0.0, 0.982), (0.0, 1.045)
+], segs=64) | rot(90, 0, 0)
+  | mat("optical_glass", color=(0.86, 0.84, 0.98), metallic=0.05, roughness=0.04, transmission=0.92, ior=1.62)
+  | unwrap()
+  | pivot((0, -1.01, 0))
+
+glass_element_mid = revolve([
+  (0.0, 0.60), (0.16, 0.596), (0.29, 0.582), (0.29, 0.545), (0.15, 0.555), (0.0, 0.56), (0.0, 0.60)
+], segs=48) | rot(90, 0, 0)
+  | mat("optical_glass_coated", color=(0.76, 0.68, 0.98), metallic=0.08, roughness=0.05, transmission=0.88, ior=1.58)
+  | unwrap()
+  | pivot((0, -0.58, 0))
+
+glass_element_rear = revolve([
+  (0.0, 0.22), (0.15, 0.214), (0.27, 0.20), (0.27, 0.16), (0.14, 0.168), (0.0, 0.172), (0.0, 0.22)
+], segs=48) | rot(90, 0, 0)
+  | mat("optical_glass", color=(0.86, 0.84, 0.98), metallic=0.05, roughness=0.04, transmission=0.92, ior=1.62)
+  | unwrap()
+  | pivot((0, -0.19, 0))
+
+def iris_blade(i) = extrude2d([
+  (0.0, 0.0), (0.13, -0.02), (0.16, 0.03), (0.07, 0.08), (-0.01, 0.04)
+], 0.0, 0.0035)
+  | rot(90, 0, 0)
+  | rot(0, i * 40 + 28, 0)
+  | move(0.21 * cos(2*pi*i/9), -0.352 - i*0.006, 0.21 * sin(2*pi*i/9))
+  | mat("iris_blade_graphite", color=(0.16, 0.16, 0.19), metallic=0.85, roughness=0.38)
+  | unwrap()
+  | pivot((0.21 * cos(2*pi*i/9), -0.352 - i*0.006, 0.21 * sin(2*pi*i/9)))
+
+aperture_blade_01 = iris_blade(0)
+aperture_blade_02 = iris_blade(1)
+aperture_blade_03 = iris_blade(2)
+aperture_blade_04 = iris_blade(3)
+aperture_blade_05 = iris_blade(4)
+aperture_blade_06 = iris_blade(5)
+aperture_blade_07 = iris_blade(6)
+aperture_blade_08 = iris_blade(7)
+aperture_blade_09 = iris_blade(8)
