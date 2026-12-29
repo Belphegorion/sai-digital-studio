@@ -34,7 +34,7 @@ export function StageIndicator() {
               title={`${stage.indexLabel} · ${stage.shortName}`}
               className={`group relative w-9 h-9 rounded-full flex items-center justify-center text-[11px] font-display font-medium tabular-nums transition-colors duration-200 ${
                 active
-                  ? "bg-[var(--accent)] text-white"
+                  ? "bg-[var(--accent)] text-[var(--accent-ink)]"
                   : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--accent-subtle)]"
               }`}
             >

@@ -14,7 +14,7 @@ export default function HomePage() {
       <WorkShowcase />
       <ScrollStack />
       <ServicesIndex />
-      <ProofAndStudios showLoyaltyFinale={false} />
+      <ProofAndStudios />
       <ContactFormSection />
     </OpticalStageExperience>
   );

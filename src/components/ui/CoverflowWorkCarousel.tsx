@@ -4,26 +4,25 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion, useReducedMotion, type PanInfo } from "motion/react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Play } from "lucide-react";
-import type { WorkProject } from "@/data/ourel";
+import type { PortfolioEntry } from "@/data/saiStudio";
 
 interface CoverflowWorkCarouselProps {
-  projects: WorkProject[];
-  onPlayReel: (project: WorkProject) => void;
+  entries: PortfolioEntry[];
+  onPlayFilm: (entry: PortfolioEntry) => void;
 }
 
 /**
- * 3D Perspective Coverflow Gallery with Apple-physics momentum projection,
- * horizontal wheel / two-finger trackpad scrolling, direct pointer drag,
- * interactive scrub track, and keyboard controls.
+ * 3D Perspective Coverflow Gallery with momentum projection, horizontal wheel/trackpad scrolling,
+ * pointer drag, interactive scrubber, and portrait-aware framing for wedding & fashion photography.
  */
-export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCarouselProps) {
+export function CoverflowWorkCarousel({ entries, onPlayFilm }: CoverflowWorkCarouselProps) {
   const shouldReduce = useReducedMotion();
   const [active, setActive] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const wheelLockRef = useRef<number>(0);
   const wheelAccumRef = useRef<number>(0);
 
-  const count = projects.length;
+  const count = entries.length;
   const safeIdx = active >= count ? 0 : active;
 
   const goTo = (nextIdx: number) => {
@@ -66,7 +65,6 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
     return () => el.removeEventListener("wheel", onWheel);
   }, [count]);
 
-  // Apple Designing Fluid Interfaces momentum projection for drag flicks
   const handleDragEnd = (_: MouseEvent | TouchEvent | PointerEvent, info: PanInfo) => {
     const deceleration = 0.996;
     const projectedOffset = info.offset.x + (info.velocity.x / 1000) * (deceleration / (1 - deceleration));
@@ -84,11 +82,11 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
   };
 
   if (count === 0) return null;
-  const activeProject = projects[safeIdx];
+  const activeEntry = entries[safeIdx];
 
   return (
     <div className="space-y-6">
-      {/* 3D Perspective Coverflow Stage — Drag, Horizontal Wheel, or Click Neighbors */}
+      {/* 3D Perspective Coverflow Stage */}
       <div
         ref={stageRef}
         tabIndex={0}
@@ -102,7 +100,7 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
           }
         }}
         aria-roledescription="carousel"
-        aria-label="Featured work showcase — drag, scroll sideways, or use arrow keys"
+        aria-label="Featured studio portfolio — drag, scroll sideways, or use arrow keys"
         className="relative h-[340px] sm:h-[430px] md:h-[480px] w-full overflow-hidden flex items-center justify-center select-none rounded-[12px] focus-visible:outline-2"
         style={{ perspective: "1500px" }}
       >
@@ -114,7 +112,7 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
           className="relative w-full h-full flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y"
           style={{ transformStyle: "preserve-3d" }}
         >
-          {projects.map((project, idx) => {
+          {entries.map((entry, idx) => {
             let delta = idx - safeIdx;
             if (delta > count / 2) delta -= count;
             if (delta < -count / 2) delta += count;
@@ -131,7 +129,7 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
 
             return (
               <motion.div
-                key={project.slug}
+                key={entry.slug}
                 onClick={() => {
                   if (!isCenter) goTo(idx);
                 }}
@@ -149,61 +147,61 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
                   zIndex: isCenter ? 30 : 20 - absD,
                   transformStyle: "preserve-3d",
                 }}
-                className={`absolute w-[84vw] sm:w-[460px] md:w-[580px] rounded-[12px] overflow-hidden border shadow-[0_20px_48px_rgba(12,11,16,0.22)] ${
+                className={`absolute w-[84vw] sm:w-[460px] md:w-[580px] rounded-[12px] overflow-hidden border shadow-[0_20px_48px_rgba(20,19,19,0.22)] ${
                   isCenter
-                    ? "border-white/25"
-                    : "border-[rgba(17,17,19,0.14)] cursor-pointer"
+                    ? "border-[#C9A24D]/45"
+                    : "border-[var(--rule-strong)] cursor-pointer"
                 }`}
               >
-                <div className="dark relative aspect-[16/10] bg-[#111018] overflow-hidden">
+                <div className="dark relative aspect-[16/10] bg-[#141313] overflow-hidden">
                   <img
-                    src={project.poster}
-                    alt={`${project.brand} — ${project.title}`}
+                    src={entry.image}
+                    alt={`${entry.coupleOrSubject} — ${entry.title}`}
                     width={800}
                     height={500}
                     loading="lazy"
                     draggable={false}
-                    className="w-full h-full object-cover opacity-90 pointer-events-none"
+                    className="w-full h-full object-cover object-top opacity-95 pointer-events-none"
                   />
                   <div
                     aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-[#0B0A10]/90 via-[#0B0A10]/20 to-transparent"
+                    className="absolute inset-0 bg-gradient-to-t from-[#141313]/92 via-[#141313]/25 to-transparent"
                   />
 
-                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#0B0A10]/80 border border-white/15 text-xs font-medium text-white">
-                    {project.categoryLabel}
+                  <span className="absolute top-3.5 left-3.5 px-3 py-1 rounded-full bg-[#141313]/85 border border-[#C9A24D]/35 text-xs font-medium text-[#F5F0E6]">
+                    {entry.categoryLabel}
                   </span>
 
                   <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
                     <div className="min-w-0">
-                      <p className="text-xs font-medium text-[#C4B5FD]">
-                        {project.brand}
+                      <p className="text-xs font-medium text-[#E2BE6B]">
+                        {entry.coupleOrSubject}
                       </p>
-                      <h3 className="font-display text-lg sm:text-2xl font-semibold text-white truncate">
-                        {project.title}
+                      <h3 className="font-display text-lg sm:text-2xl font-medium text-[#F5F0E6] truncate">
+                        {entry.title}
                       </h3>
                     </div>
 
-                    {isCenter && (project.reelUrl ? (
+                    {isCenter && (entry.youtubeEmbed ? (
                       <button
                         type="button"
                         onClick={(e) => {
                           e.stopPropagation();
-                          onPlayReel(project);
+                          onPlayFilm(entry);
                         }}
-                        aria-label={`Watch reel — ${project.brand} ${project.title}`}
-                        className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#6D28D9] hover:bg-[#5B21B6] text-white text-xs font-semibold transition-colors"
+                        aria-label={`Watch film — ${entry.coupleOrSubject}`}
+                        className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-[#C9A24D] hover:bg-[#E2BE6B] text-[#141313] text-xs font-semibold transition-colors"
                       >
                         <Play size={14} fill="currentColor" aria-hidden="true" />
-                        <span>Watch reel</span>
+                        <span>Watch film</span>
                       </button>
                     ) : (
                       <Link
-                        href={`/work/${project.slug}`}
+                        href={`/work/${entry.slug}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/20 text-white text-xs font-semibold transition-colors"
+                        className="shrink-0 inline-flex items-center gap-1.5 min-h-[44px] px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-[#C9A24D]/40 text-[#F5F0E6] text-xs font-semibold transition-colors"
                       >
-                        <span>Inspect film</span>
+                        <span>View story</span>
                         <ArrowUpRight size={14} aria-hidden="true" />
                       </Link>
                     ))}
@@ -230,7 +228,7 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
                 step={1}
                 value={safeIdx}
                 onChange={(e) => goTo(Number(e.target.value))}
-                aria-label="Scroll horizontally through selected projects"
+                aria-label="Scroll horizontally through selected studio stories"
                 className="w-full h-3 rounded-full appearance-none bg-[var(--rule-hairline)] accent-[var(--accent)] cursor-pointer touch-pan-x"
               />
             </div>
@@ -242,26 +240,28 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
 
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1 max-w-xl">
-            <p className="text-xs font-medium text-[var(--accent-bright)]">{activeProject.brand}</p>
+            <p className="text-xs font-medium text-[var(--accent-bright)]">
+              {activeEntry.coupleOrSubject} · {activeEntry.locationNote}
+            </p>
             <p className="text-sm sm:text-base text-[var(--ink-primary)] leading-relaxed">
-              {activeProject.summary}
+              {activeEntry.summary}
             </p>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
             <Link
-              href={`/work/${activeProject.slug}`}
+              href={`/work/${activeEntry.slug}`}
               className="inline-flex items-center gap-1 min-h-[44px] px-3 text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent-bright)] whitespace-nowrap transition-colors"
             >
-              <span>Case study</span>
+              <span>Gallery & deliverables</span>
               <ArrowUpRight size={14} strokeWidth={1.6} aria-hidden="true" />
             </Link>
 
             <button
               type="button"
               onClick={goPrev}
-              aria-label="Previous project slide"
-              className="w-11 h-11 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-bright)] hover:text-[var(--accent-bright)] flex items-center justify-center text-[var(--ink-primary)] transition-colors"
+              aria-label="Previous portfolio slide"
+              className="w-11 h-11 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-metallic)] hover:text-[var(--accent-bright)] flex items-center justify-center text-[var(--ink-primary)] transition-colors"
             >
               <ArrowLeft size={16} strokeWidth={1.6} aria-hidden="true" />
             </button>
@@ -269,8 +269,8 @@ export function CoverflowWorkCarousel({ projects, onPlayReel }: CoverflowWorkCar
             <button
               type="button"
               onClick={goNext}
-              aria-label="Next project slide"
-              className="w-11 h-11 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-bright)] hover:text-[var(--accent-bright)] flex items-center justify-center text-[var(--ink-primary)] transition-colors"
+              aria-label="Next portfolio slide"
+              className="w-11 h-11 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-metallic)] hover:text-[var(--accent-bright)] flex items-center justify-center text-[var(--ink-primary)] transition-colors"
             >
               <ArrowRight size={16} strokeWidth={1.6} aria-hidden="true" />
             </button>

@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from "motion/react";
 
 interface BlurTextProps {
   text: string;
+  id?: string;
   className?: string;
   as?: "h1" | "h2" | "h3" | "p";
   delayStep?: number;
@@ -13,6 +14,7 @@ interface BlurTextProps {
 
 export function BlurText({
   text,
+  id,
   className = "",
   as = "h2",
   delayStep = 0.04,
@@ -23,14 +25,14 @@ export function BlurText({
   const Tag = motion[as];
 
   if (shouldReduce) {
-    if (as === "h1") return <h1 className={className}>{text}</h1>;
-    if (as === "h3") return <h3 className={className}>{text}</h3>;
-    if (as === "p") return <p className={className}>{text}</p>;
-    return <h2 className={className}>{text}</h2>;
+    if (as === "h1") return <h1 id={id} className={className}>{text}</h1>;
+    if (as === "h3") return <h3 id={id} className={className}>{text}</h3>;
+    if (as === "p") return <p id={id} className={className}>{text}</p>;
+    return <h2 id={id} className={className}>{text}</h2>;
   }
 
   return (
-    <Tag className={className} aria-label={text}>
+    <Tag id={id} className={className} aria-label={text}>
       {words.map((word, idx) => (
         <motion.span
           key={`${word}-${idx}`}

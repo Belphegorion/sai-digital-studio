@@ -1,353 +1,379 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { ArrowUpRight, CheckCircle2, Loader2, Mail, MessageCircle, Phone } from "lucide-react";
-import { BUDGET_TIERS, SERVICES_LIST, SITE_INFO } from "@/data/ourel";
+import Link from "next/link";
+import { CheckCircle2, Mail, MessageCircle, Phone } from "lucide-react";
+import { CITIES_LIST, SITE_INFO, STUDIO_SERVICES } from "@/data/saiStudio";
+import { InteractiveButton } from "./ui/InteractiveButton";
+import { BlurText } from "./ui/BlurText";
 
-type FormStatus = "idle" | "submitting" | "success" | "error";
+interface ContactFormSectionProps {
+  initialService?: string;
+}
 
-export function ContactFormSection({ defaultService = "" }: { defaultService?: string }) {
+export function ContactFormSection({ initialService }: ContactFormSectionProps) {
   const [name, setName] = useState("");
-  const [company, setCompany] = useState("");
-  const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [service, setService] = useState(defaultService);
-  const [budget, setBudget] = useState("");
+  const [email, setEmail] = useState("");
+  const [eventDate, setEventDate] = useState("");
+  const [city, setCity] = useState(CITIES_LIST[0]);
+  const [service, setService] = useState(
+    initialService || STUDIO_SERVICES[0].title
+  );
   const [message, setMessage] = useState("");
-  const [honeypot, setHoneypot] = useState("");
-
-  const [status, setStatus] = useState<FormStatus>("idle");
-  const [errorText, setErrorText] = useState("");
+  const [websiteHoneypot, setWebsiteHoneypot] = useState("");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
   useEffect(() => {
-    if (defaultService) setService(defaultService);
-  }, [defaultService]);
+    if (!initialService) return;
+    const matchById = STUDIO_SERVICES.find(
+      (s) => String(s.serviceId) === initialService || s.slug === initialService
+    );
+    setService(matchById ? matchById.title : initialService);
+  }, [initialService]);
 
-  const validate = () => {
-    if (name.trim().length < 2) return "Please enter your name.";
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) return "Please enter a valid work email.";
-    if (message.trim().length < 10) return "Please share a short brief (at least 10 characters).";
-    return "";
+  const buildWhatsappSummaryUrl = () => {
+    const summary = [
+      `Namaste Sai Digital Studio,`,
+      `Name: ${name || "[Your Name]"}`,
+      `Phone: ${phone || "[Your Phone]"}`,
+      eventDate ? `Event Date: ${eventDate}` : null,
+      `City: ${city}`,
+      `Enquiry: ${service}`,
+      message ? `Notes: ${message}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+
+    return `https://wa.me/917978681115?text=${encodeURIComponent(summary)}`;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const buildMailtoHref = () => {
+    const subject = encodeURIComponent(`Booking Enquiry — ${service} (${city})`);
+    const body = encodeURIComponent(
+      `Name: ${name}\nPhone: ${phone}\nEmail: ${email || "N/A"}\nEvent Date: ${
+        eventDate || "Not decided yet"
+      }\nCity: ${city}\nService / Package: ${service}\n\nMessage:\n${message}`
+    );
+    return `mailto:${SITE_INFO.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (honeypot.trim() !== "") {
-      // Bot silently accepted without network call
-      setStatus("success");
+    if (websiteHoneypot) return;
+
+    if (!name.trim()) {
+      setErrorMsg("Please enter your name.");
+      return;
+    }
+    if (phone.replace(/\D/g, "").length < 10) {
+      setErrorMsg("Please provide a valid 10-digit mobile or WhatsApp number.");
+      return;
+    }
+    if (!message.trim()) {
+      setErrorMsg("Please share your venue, ceremony dates, or session details.");
       return;
     }
 
-    const err = validate();
-    if (err) {
-      setErrorText(err);
-      setStatus("error");
-      return;
-    }
-
-    setErrorText("");
-    setStatus("submitting");
-
-    const endpoint = process.env.NEXT_PUBLIC_CONTACT_ENDPOINT;
-    if (!endpoint) {
-      // Honest explicit fallback until client connects live PHP/Formspree/API endpoint
-      await new Promise((r) => setTimeout(r, 450));
-      setStatus("success");
-      return;
-    }
-
-    try {
-      const res = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify({
-          name: name.trim(),
-          company: company.trim(),
-          email: email.trim(),
-          phone: phone.trim(),
-          service,
-          budget,
-          message: message.trim(),
-        }),
-      });
-      if (!res.ok) throw new Error(`Request returned ${res.status}`);
-      setStatus("success");
-    } catch {
-      setStatus("error");
-      setErrorText(
-        "We could not reach the submission server. Please email info@ourelads.com or message us directly on WhatsApp."
-      );
-    }
+    setErrorMsg(null);
+    setSubmitted(true);
   };
-
-  const mailtoSubject = encodeURIComponent(`Project Inquiry${company ? ` — ${company}` : ""}`);
-  const mailtoBody = encodeURIComponent(
-    `Name: ${name}\nCompany: ${company}\nPhone: ${phone}\nService: ${service}\nBudget: ${budget}\n\nBrief:\n${message}`
-  );
 
   return (
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="overflow-x-clip py-16 md:py-24 border-t border-[var(--rule-hairline)] bg-transparent"
+      className="relative z-10 py-16 md:py-24 border-t border-[var(--rule-hairline)] bg-[var(--bg-canvas)]/84 backdrop-blur-[2px]"
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:pl-12 lg:pr-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-        {/* Direct Channels */}
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
+        {/* Left Studio Briefing Desk */}
         <div className="lg:col-span-5 space-y-6">
           <div className="space-y-3">
-            <h2
+            <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+              Check Availability · Odisha Weddings
+            </span>
+            <BlurText
+              as="h2"
               id="contact-heading"
-              className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.025em] leading-[1.06] text-[var(--ink-primary)]"
-            >
-              Tell us what you are launching
-            </h2>
+              mode="scroll"
+              text="Reserve your dates with Sai Digital Studio"
+              className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.02em] leading-[1.06] text-[var(--ink-primary)]"
+            />
+            <p className="text-base text-[var(--ink-secondary)] leading-relaxed">
+              Share your event date, venue city, and photography style. We reply promptly by WhatsApp or phone from our Redhua studio desk.
+            </p>
           </div>
-
-          <p className="text-base text-[var(--ink-secondary)] leading-relaxed">
-            Share your timeline, goals, and formats. Our creative strategy desk in New Delhi and studio unit in Bhopal respond within one business day.
-          </p>
 
           <div className="space-y-3 pt-2 border-t border-[var(--rule-hairline)]">
             <a
-              href={`mailto:${SITE_INFO.email}`}
-              className="flex items-center justify-between min-h-[52px] px-4 rounded-[8px] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--rule-hairline)] text-[var(--ink-primary)] transition-colors"
+              href={SITE_INFO.whatsappHref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between min-h-[52px] px-5 rounded-[10px] bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold transition-colors"
             >
-              <span className="inline-flex items-center gap-3 text-sm font-medium">
-                <Mail size={16} className="text-[var(--accent-bright)]" aria-hidden="true" />
-                {SITE_INFO.email}
+              <span className="inline-flex items-center gap-2.5">
+                <MessageCircle size={18} aria-hidden="true" />
+                <span>WhatsApp Studio Desk</span>
               </span>
-              <ArrowUpRight size={15} className="text-[var(--ink-secondary)]" aria-hidden="true" />
+              <span className="text-xs font-medium text-white">Instant chat</span>
             </a>
 
             <a
               href={SITE_INFO.phoneHref}
-              className="flex items-center justify-between min-h-[52px] px-4 rounded-[8px] bg-[var(--bg-surface)] hover:bg-[var(--bg-elevated)] border border-[var(--rule-hairline)] text-[var(--ink-primary)] transition-colors"
+              className="flex items-center justify-between min-h-[52px] px-5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--rule-strong)] hover:border-[var(--accent-metallic)] text-[var(--ink-primary)] text-sm font-medium transition-colors"
             >
-              <span className="inline-flex items-center gap-3 text-sm font-medium">
-                <Phone size={16} className="text-[var(--accent-bright)]" aria-hidden="true" />
-                {SITE_INFO.phone}
+              <span className="inline-flex items-center gap-2.5">
+                <Phone size={17} className="text-[var(--accent-bright)]" aria-hidden="true" />
+                <span className="tabular-nums">{SITE_INFO.phone}</span>
               </span>
-              <ArrowUpRight size={15} className="text-[var(--ink-secondary)]" aria-hidden="true" />
+              <span className="text-xs text-[var(--ink-muted)]">Call directly</span>
             </a>
 
             <a
-              href={SITE_INFO.whatsappHref}
-              target="_blank"
-              rel="noreferrer"
-              className="flex items-center justify-between min-h-[52px] px-4 rounded-[8px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white transition-colors"
+              href={`mailto:${SITE_INFO.email}`}
+              className="flex items-center justify-between min-h-[52px] px-5 rounded-[10px] bg-[var(--bg-surface)] border border-[var(--rule-strong)] hover:border-[var(--accent-metallic)] text-[var(--ink-primary)] text-sm font-medium transition-colors"
             >
-              <span className="inline-flex items-center gap-3 text-sm font-medium">
-                <MessageCircle size={16} aria-hidden="true" />
-                Message on WhatsApp
+              <span className="inline-flex items-center gap-2.5">
+                <Mail size={17} className="text-[var(--accent-bright)]" aria-hidden="true" />
+                <span>{SITE_INFO.email}</span>
               </span>
-              <ArrowUpRight size={15} aria-hidden="true" />
+              <span className="text-xs text-[var(--ink-muted)]">Email brief</span>
             </a>
           </div>
+
+          <p className="text-xs text-[var(--ink-muted)] leading-relaxed flex flex-wrap items-center gap-x-1.5">
+            <span>Transparent booking terms (30% advance · 60% first day · 10% on delivery).</span>
+            <Link
+              href="/terms"
+              className="inline-flex items-center min-h-[44px] text-[var(--accent-bright)] font-medium underline underline-offset-4"
+            >
+              Read all clauses
+            </Link>
+          </p>
         </div>
 
-        {/* Form */}
-        <div className="lg:col-span-7">
-          <div className="rounded-[10px] bg-[var(--bg-surface)] border border-[var(--rule-hairline)] p-6 sm:p-8">
-            {status === "success" ? (
-              <div role="status" className="py-8 space-y-4">
-                <div className="w-12 h-12 rounded-full bg-[var(--state-success)]/15 text-[var(--state-success)] flex items-center justify-center">
-                  <CheckCircle2 size={24} aria-hidden="true" />
-                </div>
-                <h3 className="font-display text-2xl font-medium text-[var(--ink-primary)]">
-                  Brief received locally
-                </h3>
-                <p className="text-sm text-[var(--ink-secondary)] leading-relaxed max-w-lg">
-                  Thank you, <span className="font-medium text-[var(--ink-primary)]">{name}</span>. Your project details are validated. Because the production backend endpoint is marked{" "}
-                  <code className="px-1.5 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--rule-hairline)] text-xs">
-                    [NEEDS CLIENT INPUT]
-                  </code>{" "}
-                  while reviewing this local rebuild, you can also send your filled brief in one click via email:
-                </p>
-                <div className="flex flex-wrap gap-3 pt-2">
-                  <a
-                    href={`mailto:${SITE_INFO.email}?subject=${mailtoSubject}&body=${mailtoBody}`}
-                    className="btn-primary"
-                  >
-                    Open pre-filled email
-                  </a>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setStatus("idle");
-                      setMessage("");
-                    }}
-                    className="btn-secondary"
-                  >
-                    Submit another brief
-                  </button>
-                </div>
+        {/* Right Date & City Booking Form */}
+        <div className="lg:col-span-7 bg-[var(--bg-surface)] border border-[var(--rule-hairline)] rounded-[14px] p-6 sm:p-9 shadow-[0_12px_36px_rgba(24,21,18,0.06)]">
+          {submitted ? (
+            <div className="space-y-5 py-6">
+              <div className="inline-flex items-center gap-2.5 text-[var(--accent-bright)]">
+                <CheckCircle2 size={24} aria-hidden="true" />
+                <span className="text-xs font-semibold uppercase tracking-[0.16em]">
+                  Enquiry Prepared
+                </span>
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} noValidate className="space-y-5">
-                {/* Spam Honeypot */}
-                <div className="hidden" aria-hidden="true">
-                  <label htmlFor="website-field">Leave blank</label>
-                  <input
-                    id="website-field"
-                    name="_gotcha"
-                    tabIndex={-1}
-                    autoComplete="off"
-                    value={honeypot}
-                    onChange={(e) => setHoneypot(e.target.value)}
-                  />
-                </div>
+              <h3 className="font-display text-2xl sm:text-3xl font-medium text-[var(--ink-primary)]">
+                Thank you, {name}. Send your brief directly to our team:
+              </h3>
+              <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                This preview does not store form submissions on a backend database yet ([MISSING — Backend Webhook]). Tap either option below to dispatch your filled date &amp; city summary directly to Biswajit Biswal:
+              </p>
 
-                {status === "error" && errorText && (
-                  <div
-                    role="alert"
-                    className="p-3.5 rounded-[4px] bg-[#B91C1C]/8 border border-[#B91C1C]/25 text-sm text-[#B91C1C]"
+              <div className="flex flex-wrap gap-3 pt-2">
+                <a
+                  href={buildWhatsappSummaryUrl()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-[#166534] hover:bg-[#14532D] text-white text-sm font-semibold transition-colors"
+                >
+                  <MessageCircle size={17} aria-hidden="true" />
+                  <span>Send on WhatsApp</span>
+                </a>
+                <a
+                  href={buildMailtoHref()}
+                  className="inline-flex items-center gap-2 min-h-[48px] px-6 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-semibold transition-colors"
+                >
+                  <Mail size={17} aria-hidden="true" />
+                  <span>Send via Email App</span>
+                </a>
+                <button
+                  type="button"
+                  onClick={() => setSubmitted(false)}
+                  className="min-h-[48px] px-5 rounded-full border border-[var(--rule-strong)] text-xs font-medium text-[var(--ink-primary)]"
+                >
+                  Edit enquiry
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleSubmit} noValidate className="space-y-5">
+              {/* Honeypot */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-website">Leave empty</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={websiteHoneypot}
+                  onChange={(e) => setWebsiteHoneypot(e.target.value)}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="enquiry-name"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
                   >
-                    {errorText}
-                  </div>
-                )}
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="contact-name" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                      Name *
-                    </label>
-                    <input
-                      id="contact-name"
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="Rohan Mehta"
-                      className="w-full min-h-[48px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-bright)]"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-company" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                      Company
-                    </label>
-                    <input
-                      id="contact-company"
-                      type="text"
-                      value={company}
-                      onChange={(e) => setCompany(e.target.value)}
-                      placeholder="Brand or startup name"
-                      className="w-full min-h-[48px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-bright)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="contact-email" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                      Work Email *
-                    </label>
-                    <input
-                      id="contact-email"
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="rohan@company.com"
-                      className="w-full min-h-[48px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-bright)]"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-phone" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                      Phone / WhatsApp
-                    </label>
-                    <input
-                      id="contact-phone"
-                      type="tel"
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="+91 98XXX XXXXX"
-                      className="w-full min-h-[48px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-bright)]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div>
-                    <label htmlFor="contact-service" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                      Service
-                    </label>
-                    <select
-                      id="contact-service"
-                      value={service}
-                      onChange={(e) => setService(e.target.value)}
-                      className="w-full min-h-[48px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:border-[var(--accent-bright)]"
-                    >
-                      <option value="">Select a capability</option>
-                      {SERVICES_LIST.map((s) => (
-                        <option key={s.slug} value={s.title}>
-                          {s.title}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
-                  <div>
-                    <label htmlFor="contact-budget" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                      Estimated Budget
-                    </label>
-                    <select
-                      id="contact-budget"
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                      className="w-full min-h-[48px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:border-[var(--accent-bright)]"
-                    >
-                      <option value="">Select budget range</option>
-                      {BUDGET_TIERS.map((tier) => (
-                        <option key={tier} value={tier}>
-                          {tier}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
+                    Your Name *
+                  </label>
+                  <input
+                    id="enquiry-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="e.g. Subham & Ananya"
+                    className="w-full min-h-[46px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)]"
+                  />
                 </div>
 
                 <div>
-                  <label htmlFor="contact-message" className="block text-xs font-medium text-[var(--ink-secondary)] mb-1.5">
-                    Project Brief *
+                  <label
+                    htmlFor="enquiry-phone"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
+                  >
+                    Phone / WhatsApp *
                   </label>
-                  <textarea
-                    id="contact-message"
-                    rows={4}
+                  <input
+                    id="enquiry-phone"
+                    type="tel"
                     required
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="What formats, timelines, or campaign goals are we working toward?"
-                    className="w-full p-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] placeholder:text-[var(--ink-muted)] focus:border-[var(--accent-bright)]"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98XXXXXXXX"
+                    className="w-full min-h-[46px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)]"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="enquiry-date"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
+                  >
+                    Event Date (Optional)
+                  </label>
+                  <input
+                    id="enquiry-date"
+                    type="date"
+                    value={eventDate}
+                    onChange={(e) => setEventDate(e.target.value)}
+                    className="w-full min-h-[46px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)]"
                   />
                 </div>
 
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <button
-                    type="submit"
-                    disabled={status === "submitting"}
-                    className="btn-primary disabled:opacity-70"
+                <div>
+                  <label
+                    htmlFor="enquiry-city"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
                   >
-                    {status === "submitting" ? (
-                      <span className="inline-flex items-center gap-2">
-                        <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-                        Sending brief...
-                      </span>
-                    ) : (
-                      "Send campaign brief"
-                    )}
-                  </button>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    Form backend destination{" "}
-                    <code className="px-1 py-0.5 rounded bg-[var(--bg-elevated)] border border-[var(--rule-hairline)]">
-                      [NEEDS CLIENT INPUT]
-                    </code>
-                  </p>
+                    Event City / District
+                  </label>
+                  <select
+                    id="enquiry-city"
+                    value={city}
+                    onChange={(e) => setCity(e.target.value)}
+                    className="w-full min-h-[46px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)]"
+                  >
+                    {CITIES_LIST.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
                 </div>
-              </form>
-            )}
-          </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    htmlFor="enquiry-email"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
+                  >
+                    Email Address
+                  </label>
+                  <input
+                    id="enquiry-email"
+                    type="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="you@example.com"
+                    className="w-full min-h-[46px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)]"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="enquiry-service"
+                    className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
+                  >
+                    Service or Package
+                  </label>
+                  <select
+                    id="enquiry-service"
+                    value={service}
+                    onChange={(e) => setService(e.target.value)}
+                    className="w-full min-h-[46px] px-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)]"
+                  >
+                    {STUDIO_SERVICES.map((srv) => (
+                      <option key={srv.slug} value={srv.title}>
+                        {srv.title}
+                      </option>
+                    ))}
+                    <option value="Cinematic Wedding Package">
+                      Cinematic Wedding Package (₹27,500–₹1,05,500)
+                    </option>
+                    <option value="Professional Silver / Gold Package">
+                      Professional Silver / Gold Package (₹74,999–₹2,89,999)
+                    </option>
+                    <option value="Both Side 4-Day Package">
+                      Both Side 4-Day Package (₹1,25,000–₹1,99,000)
+                    </option>
+                    <option value="Pre-Wedding Package">
+                      Pre-Wedding Package (₹25,500–₹60,500)
+                    </option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor="enquiry-message"
+                  className="block text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-secondary)] mb-1.5"
+                >
+                  Venue, Ritual Schedule &amp; Notes *
+                </label>
+                <textarea
+                  id="enquiry-message"
+                  required
+                  rows={4}
+                  value={message}
+                  onChange={(e) => setMessage(e.target.value)}
+                  placeholder="Share ceremony days (Haldi, Wedding, Reception), tentative venue, or pre-wedding locations..."
+                  className="w-full p-3.5 rounded-[8px] bg-[var(--bg-canvas)] border border-[var(--rule-strong)] text-sm text-[var(--ink-primary)] focus:outline-none focus:border-[var(--accent-metallic)] resize-y"
+                />
+              </div>
+
+              {errorMsg && (
+                <p role="alert" className="text-xs font-medium text-red-700 dark:text-red-400">
+                  {errorMsg}
+                </p>
+              )}
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+                <InteractiveButton type="submit" variant="primary">
+                  Prepare Date Enquiry
+                </InteractiveButton>
+                <span className="text-xs text-[var(--ink-muted)]">
+                  Replies directly from {SITE_INFO.phone}
+                </span>
+              </div>
+            </form>
+          )}
         </div>
       </div>
     </section>

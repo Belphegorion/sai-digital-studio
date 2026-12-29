@@ -19,7 +19,7 @@ export function CharRollText({ text, className = "" }: CharRollTextProps) {
       </span>
       <span
         aria-hidden="true"
-        className="absolute inset-0 inline-block translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 text-[#6D28D9] motion-reduce:hidden"
+        className="absolute inset-0 inline-block translate-y-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-0 text-[var(--accent-bright)] motion-reduce:hidden"
       >
         {text}
       </span>

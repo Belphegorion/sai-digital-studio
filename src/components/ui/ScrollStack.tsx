@@ -1,33 +1,19 @@
 "use client";
 
 import React, { useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "motion/react";
-import { ONE_TAKE_ACTS, type ActDefinition } from "@/data/ourel";
+import { JOURNEY_STAGES, type JourneyStage } from "@/data/saiStudio";
 import { BlurText } from "./BlurText";
-import type { OurelGlyphKey } from "../3d/OurelScultaIcon";
-
-const OurelScultaIcon = dynamic(
-  () => import("../3d/OurelScultaIcon").then((m) => m.OurelScultaIcon),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        aria-hidden="true"
-        className="w-20 h-20 sm:w-24 sm:h-24 rounded-[12px] bg-[#14131B] border border-[rgba(255,255,255,0.12)] shrink-0"
-      />
-    ),
-  }
-);
+import { StudioIcon } from "../3d/StudioIcon";
 
 interface StackCardProps {
-  act: ActDefinition;
+  stage: JourneyStage;
   index: number;
   total: number;
   progress: MotionValue<number>;
 }
 
-function StackCard({ act, index, total, progress }: StackCardProps) {
+function StackCard({ stage, index, total, progress }: StackCardProps) {
   const shouldReduce = useReducedMotion();
   const [hovered, setHovered] = useState(false);
   const targetScale = 1 - (total - 1 - index) * 0.04;
@@ -49,29 +35,29 @@ function StackCard({ act, index, total, progress }: StackCardProps) {
             ? undefined
             : { scale, rotateX, transformOrigin: "top center" }
         }
-        className="w-full rounded-[10px] border border-[var(--rule-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md p-6 sm:p-9 shadow-[0_14px_40px_rgba(0,0,0,0.12)] grid grid-cols-1 md:grid-cols-12 gap-5 items-center will-change-transform"
+        className="w-full rounded-[12px] border border-[var(--rule-hairline)] bg-[var(--bg-surface)]/95 backdrop-blur-md p-6 sm:p-9 shadow-[0_14px_40px_rgba(24,21,18,0.08)] grid grid-cols-1 md:grid-cols-12 gap-5 items-center will-change-transform"
       >
         <div className="md:col-span-4 flex items-center gap-5">
-          <OurelScultaIcon letter={act.letter as OurelGlyphKey} hovered={hovered} />
+          <StudioIcon kind={stage.iconKey} hovered={hovered} />
           <div>
             <span className="tabular-slate text-xs font-medium uppercase text-[var(--accent-bright)]">
-              Stage {act.processStep}
+              Stage {stage.num}
             </span>
             <h3 className="font-display text-2xl sm:text-3xl font-medium text-[var(--ink-primary)]">
-              {act.processLabel}
+              {stage.title}
             </h3>
-            <p className="text-xs font-medium uppercase tracking-[0.1em] text-[var(--ink-muted)]">
-              {act.word}
+            <p className="text-xs font-medium uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+              {stage.phase}
             </p>
           </div>
         </div>
 
         <div className="md:col-span-8 md:pl-6 md:border-l border-[var(--rule-hairline)] space-y-2">
           <p className="font-display text-xl sm:text-2xl font-medium text-[var(--ink-primary)]">
-            {act.headline}
+            {stage.headline}
           </p>
           <p className="text-sm sm:text-base text-[var(--ink-secondary)] leading-relaxed">
-            <span className="text-[var(--ink-primary)] font-medium">{act.lead}</span> {act.body}
+            <span className="text-[var(--ink-primary)] font-medium">{stage.lead}</span> {stage.body}
           </p>
         </div>
       </motion.article>
@@ -80,9 +66,8 @@ function StackCard({ act, index, total, progress }: StackCardProps) {
 }
 
 /**
- * ReactBits ScrollStack / 21st.dev 3D Stacked Website Cards Scroll:
- * 5 O-U-R-E-L production workflow cards stack interactively in 3D depth
- * directly over the live continuous background scroll stage.
+ * 5 stacked heirloom craft milestones driven by ScrollStack depth choreography
+ * paired with bespoke gearless champagne-gold animated SVG medallions.
  */
 export function ScrollStack() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -102,22 +87,23 @@ export function ScrollStack() {
         <div className="max-w-2xl space-y-3 mb-12">
           <BlurText
             as="h2"
+            id="process-heading"
             mode="scroll"
-            text="The five-step Ourel pipeline"
-            className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.025em] leading-[1.06] text-[var(--ink-primary)]"
+            text="From First Consultation to Heirloom Album"
+            className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.02em] leading-[1.06] text-[var(--ink-primary)]"
           />
           <p className="text-base text-[var(--ink-secondary)] leading-relaxed">
-            Every campaign moves chronologically from cultural research through in-house soundstage production and multi-ratio delivery.
+            Every Odisha celebration follows five considered stages from muhurat scheduling through full-frame capture, master colour grading, and bound album print.
           </p>
         </div>
 
         <div className="relative space-y-12 pb-16">
-          {ONE_TAKE_ACTS.map((act, idx) => (
+          {JOURNEY_STAGES.map((stage, idx) => (
             <StackCard
-              key={act.act}
-              act={act}
+              key={stage.step}
+              stage={stage}
               index={idx}
-              total={ONE_TAKE_ACTS.length}
+              total={JOURNEY_STAGES.length}
               progress={scrollYProgress}
             />
           ))}

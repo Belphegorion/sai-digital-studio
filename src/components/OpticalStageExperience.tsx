@@ -28,14 +28,14 @@ import { StageIndicator } from "./3d/StageIndicator";
 import { ViewfinderCursor } from "./3d/ViewfinderCursor";
 
 const HERO_TRAIL_IMAGES = [
-  "/images/reels/good-score.jpg",
-  "/images/reels/seekho.jpg",
-  "/images/reels/brand-live.jpg",
-  "/images/reels/go-credit.jpg",
-  "/images/reels/vyapar.jpg",
-  "/images/reels/fatak-pay.jpg",
-  "/images/reels/bachatt.jpg",
-  "/images/reels/jar.jpg",
+  "/images/sai/raja-moni.jpg",
+  "/images/sai/hero-1.jpg",
+  "/images/sai/cat-prewedding.jpg",
+  "/images/sai/cat-candid.jpg",
+  "/images/sai/hero-3.jpg",
+  "/images/sai/hero-4.jpg",
+  "/images/sai/port-01.jpg",
+  "/images/sai/cat-fashion.jpg",
 ];
 
 const LensCanvas = dynamic(() => import("./3d/LensCanvas"), {
@@ -246,7 +246,7 @@ function CameraFeatureSection({ stage }: { stage: CameraStageMeta }) {
       id={stage.sectionId}
       ref={sectionRef}
       aria-labelledby={`${stage.sectionId}-heading`}
-      className="relative z-10 min-h-[104dvh] md:min-h-[115vh] max-w-[1400px] mx-auto px-5 sm:px-8 lg:pl-12 lg:pr-20 pt-[44vh] pb-24 md:py-28 flex items-center"
+      className="relative z-10 min-h-[100dvh] md:min-h-[115vh] max-w-[1400px] mx-auto px-5 sm:px-8 lg:pl-12 lg:pr-20 pt-[26vh] pb-28 md:py-28 flex items-start md:items-center"
     >
       <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-10 items-center">
         {alignRightOnDesktop && (
@@ -283,18 +283,18 @@ function CameraFeatureSection({ stage }: { stage: CameraStageMeta }) {
               sensorLabel={stage.metrics.sensorLabel}
             />
 
-            <div className="pt-2 pr-14 sm:pr-0 flex flex-wrap items-center gap-3 sm:gap-4">
+            <div className="pt-2 pr-32 sm:pr-0 flex flex-wrap items-center gap-3 sm:gap-4">
               <InteractiveButton
                 href={`/contact?service=${encodeURIComponent(stage.serviceTie)}`}
                 variant="primary"
               >
-                Brief {stage.shortName}
+                Book {stage.craftLabel}
               </InteractiveButton>
               <a
                 href="#work"
                 className="inline-flex items-center gap-1 min-h-[44px] px-2 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
               >
-                <span>See produced work</span>
+                <span>Explore portfolio</span>
                 <ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
               </a>
             </div>
@@ -743,34 +743,40 @@ export function OpticalStageExperience({ children }: { children: React.ReactNode
         id={heroMeta.sectionId}
         ref={heroSectionRef}
         aria-labelledby="hero-heading"
-        className="relative min-h-[100dvh] max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 pt-[13vh] sm:pt-[18vh] pb-28 sm:pb-24 flex flex-col justify-start items-center overflow-hidden"
+        className="relative min-h-[calc(100dvh-4rem)] md:min-h-[calc(100dvh-5rem)] max-w-[1400px] mx-auto px-5 sm:px-8 lg:px-12 pt-[6vh] sm:pt-[8vh] pb-36 sm:pb-24 flex flex-col justify-start items-center overflow-hidden"
       >
         <ImageTrail images={HERO_TRAIL_IMAGES} containerRef={heroSectionRef} />
 
         <div
           ref={heroTitleWrapRef}
-          className="relative z-[2] pointer-events-none flex items-center justify-center w-full"
+          className="relative z-[2] pointer-events-none flex flex-col items-center justify-center w-full space-y-3"
         >
+          <p className="text-xs font-medium uppercase tracking-[0.22em] text-[var(--accent-bright)] text-center">
+            {heroMeta.serviceTie} &middot; Jagatsinghpur, Odisha
+          </p>
           <h1
             ref={heroHeadlineRef}
             id="hero-heading"
-            className="hero-split-headline font-display font-semibold tracking-[-0.035em] leading-[0.94] text-[clamp(2.35rem,8.2vw,7.8rem)] text-[var(--ink-primary)] text-center max-w-[1160px]"
+            className="hero-split-headline font-display font-medium tracking-[-0.025em] leading-[1.0] text-[clamp(2rem,4.9vw,4.55rem)] text-[var(--ink-primary)] text-center max-w-[1160px]"
           >
-            {"We build ideas "}
-            <br />
-            that build brands
+            {"Premium photography for "}
+            <br className="hidden sm:block" />
+            your once-in-a-lifetime moments.
           </h1>
         </div>
 
-        {/* Minimal Action Anchors anchored calmly along the bottom margin */}
-        <div className="absolute bottom-8 sm:bottom-10 inset-x-0 z-10 px-5 sm:px-6 flex flex-wrap items-center justify-center gap-3">
+        {/* Minimal Action Anchors anchored cleanly above the mobile WhatsApp FAB */}
+        <div className="absolute bottom-[82px] sm:bottom-8 inset-x-0 z-10 px-4 sm:px-6 flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
           <InteractiveButton href="#work" variant="primary">
-            View our work
+            View Portfolio
+          </InteractiveButton>
+          <InteractiveButton href="/contact" variant="secondary">
+            Book a Consultation
           </InteractiveButton>
           <button
             type="button"
             onClick={() => toggleExploded()}
-            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-bright)] text-xs font-medium text-[var(--ink-primary)] transition-colors"
+            className="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent-metallic)] text-xs font-medium text-[var(--ink-primary)] transition-colors"
           >
             <Layers size={14} strokeWidth={1.5} aria-hidden="true" />
             <span>{isExploded ? "Assemble lens" : "Explode lens"}</span>
@@ -778,7 +784,7 @@ export function OpticalStageExperience({ children }: { children: React.ReactNode
           <button
             type="button"
             onClick={() => scrollToStage(1)}
-            className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
+            className="hidden sm:inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors"
           >
             <span>Scroll to explore</span>
             <ArrowDown size={14} strokeWidth={1.5} aria-hidden="true" />
@@ -806,9 +812,9 @@ export function OpticalStageExperience({ children }: { children: React.ReactNode
           <h2
             ref={lineupHeadingRef}
             id="lineup-heading"
-            className="font-display text-2xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.025em] leading-[1.06] text-[var(--ink-primary)]"
+            className="font-display text-2xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.02em] leading-[1.06] text-[var(--ink-primary)]"
           >
-            Three camera formats, one strategic mind
+            Three camera formats, one artistic vision
           </h2>
           <p className="text-sm sm:text-base text-[var(--ink-secondary)] max-w-[54ch] leading-relaxed">
             {CAMERA_STAGES[4].summary}
@@ -825,7 +831,7 @@ export function OpticalStageExperience({ children }: { children: React.ReactNode
               key={cam.id}
               type="button"
               onClick={() => scrollToStage(cam.id)}
-              className="group text-left rounded-[10px] bg-[var(--bg-surface)] border border-[var(--rule-hairline)] hover:border-[var(--accent-bright)] p-3.5 sm:p-5 transition-[border-color,background-color] duration-200"
+              className="group text-left rounded-[10px] bg-[var(--bg-surface)] border border-[var(--rule-hairline)] hover:border-[var(--accent-metallic)] p-3.5 sm:p-5 transition-[border-color,background-color] duration-200"
             >
               <div className="flex items-center justify-between gap-3 mb-1 sm:mb-2">
                 <span className="font-display text-sm font-medium text-[var(--ink-primary)]">

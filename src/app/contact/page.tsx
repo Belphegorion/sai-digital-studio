@@ -4,9 +4,9 @@ import { ContactFormSection } from "@/components/ContactFormSection";
 import { ProofAndStudios } from "@/components/ProofAndStudios";
 
 export const metadata: Metadata = {
-  title: "Contact",
+  title: "Book Consultation & Dates",
   description:
-    "Start a brand film, performance video campaign, or micro-drama series with Ourel Ads across New Delhi and Bhopal.",
+    "Check wedding, pre-wedding, candid or cinema film availability with Sai Digital Studio in Jagatsinghpur, Cuttack, Bhubaneswar, Puri, and Paradeep.",
 };
 
 async function ContactContent({
@@ -15,7 +15,7 @@ async function ContactContent({
   searchParams: Promise<{ service?: string }>;
 }) {
   const sp = await searchParams;
-  return <ContactFormSection defaultService={sp.service || ""} />;
+  return <ContactFormSection initialService={sp.service || ""} />;
 }
 
 export default function ContactPage({
@@ -25,9 +25,12 @@ export default function ContactPage({
 }) {
   return (
     <div className="pt-20 md:pt-24 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-10 md:py-14">
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.025em] leading-[1.04] text-[var(--ink-primary)] max-w-3xl">
-          Start your next take with us
+      <section className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-10 md:py-14 space-y-3">
+        <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+          Redhua, Jagatsinghpur · Odisha
+        </span>
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.02em] leading-[1.04] max-w-3xl">
+          Lock your wedding &amp; pre-wedding dates
         </h1>
       </section>
 

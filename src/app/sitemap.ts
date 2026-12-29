@@ -1,21 +1,33 @@
 import type { MetadataRoute } from "next";
-import { WORK_PROJECTS } from "@/data/ourel";
+import { PORTFOLIO_ITEMS } from "@/data/saiStudio";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = "https://ourelads.com";
-  const routes = ["", "/work", "/services", "/about", "/testimonials", "/contact"].map((path) => ({
-    url: `${baseUrl}${path}`,
-    lastModified: new Date("2026-12-15"),
+  const base = "https://saidigitalstudio.in";
+  const now = new Date();
+
+  const staticRoutes = [
+    "",
+    "/work",
+    "/films",
+    "/services",
+    "/packages",
+    "/about",
+    "/testimonials",
+    "/contact",
+    "/terms",
+  ].map((path) => ({
+    url: `${base}${path}`,
+    lastModified: now,
     changeFrequency: "weekly" as const,
-    priority: path === "" ? 1.0 : 0.8,
+    priority: path === "" ? 1 : 0.85,
   }));
 
-  const projectRoutes = WORK_PROJECTS.map((p) => ({
-    url: `${baseUrl}/work/${p.slug}`,
-    lastModified: new Date("2026-12-15"),
+  const workRoutes = PORTFOLIO_ITEMS.map((entry) => ({
+    url: `${base}/work/${entry.slug}`,
+    lastModified: now,
     changeFrequency: "monthly" as const,
-    priority: 0.7,
+    priority: 0.72,
   }));
 
-  return [...routes, ...projectRoutes];
+  return [...staticRoutes, ...workRoutes];
 }

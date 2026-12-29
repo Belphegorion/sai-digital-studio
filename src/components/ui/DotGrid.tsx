@@ -17,10 +17,10 @@ interface DotGridProps {
  */
 export function DotGrid({
   className = "",
-  dotSize = 1.6,
+  dotSize = 1.5,
   gap = 30,
-  baseColor = "rgba(17, 17, 19, 0.08)",
-  activeColor = "#7C3AED",
+  baseColor = "rgba(24, 21, 18, 0.085)",
+  activeColor = "#C9A24D",
   proximity = 140,
 }: DotGridProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -41,7 +41,7 @@ export function DotGrid({
       dirty = false;
 
       const isDark = document.documentElement.classList.contains("dark");
-      const themeBaseColor = isDark ? "rgba(255, 255, 255, 0.085)" : baseColor;
+      const themeBaseColor = isDark ? "rgba(245, 240, 230, 0.085)" : baseColor;
 
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = canvas.clientWidth;
@@ -117,7 +117,7 @@ export function DotGrid({
 
     scheduleDraw();
     window.addEventListener("resize", scheduleDraw, { passive: true });
-    window.addEventListener("ourel-theme-change", scheduleDraw);
+    window.addEventListener("sds-theme-change", scheduleDraw);
     if (!prefersReduced && finePointer) {
       window.addEventListener("pointermove", onPointerMove, { passive: true });
       window.addEventListener("pointerleave", onPointerLeave, { passive: true });
@@ -126,7 +126,7 @@ export function DotGrid({
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       window.removeEventListener("resize", scheduleDraw);
-      window.removeEventListener("ourel-theme-change", scheduleDraw);
+      window.removeEventListener("sds-theme-change", scheduleDraw);
       window.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerleave", onPointerLeave);
     };

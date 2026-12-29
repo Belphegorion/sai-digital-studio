@@ -143,14 +143,14 @@ export function createStudioMaterialBank(): MaterialBank {
     envMapIntensity: 1.75,
   });
 
-  const champagneViolet = new THREE.MeshPhysicalMaterial({
-    color: "#9d7df8",
-    metalness: 0.92,
+  const champagneGold = new THREE.MeshPhysicalMaterial({
+    color: "#d6b25e",
+    metalness: 0.94,
     roughness: 0.18,
     bumpMap: brushedTex ?? undefined,
     bumpScale: 0.0018,
-    anisotropy: 0.6,
-    envMapIntensity: 1.65,
+    anisotropy: 0.65,
+    envMapIntensity: 1.75,
   });
 
   const knurledRubber = new THREE.MeshStandardMaterial({
@@ -181,12 +181,12 @@ export function createStudioMaterialBank(): MaterialBank {
     envMapIntensity: 1.35,
   });
 
-  const violetIndexEmissive = new THREE.MeshStandardMaterial({
-    color: "#8b5cf6",
-    metalness: 0.35,
+  const goldIndexEmissive = new THREE.MeshStandardMaterial({
+    color: "#d6b25e",
+    metalness: 0.48,
     roughness: 0.22,
-    emissive: new THREE.Color("#7c3aed"),
-    emissiveIntensity: 1.6,
+    emissive: new THREE.Color("#b88628"),
+    emissiveIntensity: 1.25,
   });
 
   const rfSilverChrome = new THREE.MeshPhysicalMaterial({
@@ -212,7 +212,7 @@ export function createStudioMaterialBank(): MaterialBank {
   });
 
   const opticalGlass = new THREE.MeshPhysicalMaterial({
-    color: "#f1ecff",
+    color: "#fffaf0",
     metalness: 0.0,
     roughness: 0.03,
     transmission: 0.92,
@@ -220,18 +220,18 @@ export function createStudioMaterialBank(): MaterialBank {
     opacity: 0.94,
     ior: 1.62,
     thickness: 0.46,
-    attenuationColor: new THREE.Color("#a78bfa"),
-    attenuationDistance: 2.2,
+    attenuationColor: new THREE.Color("#e6c785"),
+    attenuationDistance: 2.5,
     clearcoat: 1.0,
     clearcoatRoughness: 0.03,
-    iridescence: 0.88,
-    iridescenceIOR: 1.38,
-    iridescenceThicknessRange: [280, 560],
+    iridescence: 0.78,
+    iridescenceIOR: 1.36,
+    iridescenceThicknessRange: [260, 520],
     envMapIntensity: 2.1,
   });
 
   const opticalGlassCoated = new THREE.MeshPhysicalMaterial({
-    color: "#d4c7fe",
+    color: "#f5ebd6",
     metalness: 0.02,
     roughness: 0.04,
     transmission: 0.86,
@@ -241,9 +241,9 @@ export function createStudioMaterialBank(): MaterialBank {
     thickness: 0.32,
     clearcoat: 1.0,
     clearcoatRoughness: 0.04,
-    iridescence: 1.0,
-    iridescenceIOR: 1.35,
-    iridescenceThicknessRange: [320, 620],
+    iridescence: 0.92,
+    iridescenceIOR: 1.34,
+    iridescenceThicknessRange: [300, 580],
     envMapIntensity: 2.2,
   });
 
@@ -251,11 +251,11 @@ export function createStudioMaterialBank(): MaterialBank {
     anodizedBlack,
     anodizedSlate,
     brushedSteel,
-    champagneViolet,
+    champagneGold,
     knurledRubber,
     matteHood,
     irisGraphite,
-    violetIndexEmissive,
+    goldIndexEmissive,
     rfSilverChrome,
     rfVulcanite,
     opticalGlass,
@@ -269,14 +269,14 @@ export function createStudioMaterialBank(): MaterialBank {
     mir_alloy: anodizedSlate,
     battery_graphite: anodizedSlate,
     brushed_steel: brushedSteel,
-    champagne_violet: champagneViolet,
+    champagne_violet: champagneGold,
     knurled_rubber: knurledRubber,
     textured_grip: rfVulcanite,
     matte_hood: matteHood,
     iris_blade_graphite: irisGraphite,
-    violet_index: violetIndexEmissive,
-    cinema_rec: violetIndexEmissive,
-    violet_shutter: violetIndexEmissive,
+    violet_index: goldIndexEmissive,
+    cinema_rec: goldIndexEmissive,
+    violet_shutter: goldIndexEmissive,
     rf_silver_chrome: rfSilverChrome,
     rf_vulcanite: rfVulcanite,
     optical_glass: opticalGlass,
@@ -321,13 +321,13 @@ export function createStudioMaterialBank(): MaterialBank {
         ) {
           obj.material = rfSilverChrome;
         } else if (nodeName.includes("trim")) {
-          obj.material = champagneViolet;
+          obj.material = champagneGold;
         } else if (
           nodeName.includes("index") ||
           nodeName.includes("rec") ||
           nodeName.includes("shutter_button")
         ) {
-          obj.material = violetIndexEmissive;
+          obj.material = goldIndexEmissive;
         } else {
           obj.material = anodizedBlack;
         }

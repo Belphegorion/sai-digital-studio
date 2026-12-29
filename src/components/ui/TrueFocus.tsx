@@ -18,14 +18,14 @@ interface TrueFocusProps {
 
 /**
  * ReactBits TrueFocus:
- * highlights one word at a time inside an animated Royal Violet corner-bracket
+ * highlights one word at a time inside an animated Champagne Gold corner-bracket
  * reticle while gently defocusing neighboring terms.
  */
 export function TrueFocus({
-  sentence = "Outreach Understanding Reach Engagement Loyalty",
+  sentence = "Wedding Pre-Wedding Candid Fashion Films",
   manualMode = false,
   blurAmount = 3,
-  borderColor = "#6D28D9",
+  borderColor = "#C9A24D",
   animationDuration = 0.45,
   pauseBetweenAnimations = 1.6,
   activeIndexOverride,

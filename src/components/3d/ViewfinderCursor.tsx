@@ -5,8 +5,7 @@ import { useCameraStageStore } from "@/store/cameraStage";
 
 /**
  * Custom Viewfinder / Focus-Bracket Cursor (fine pointers only):
- * transforms smoothly over the interactive 3D camera lens hit surface
- * without intercepting scroll wheel or click-throughs.
+ * shifts cleanly to burnished antique gold brackets over Light Silk Ivory.
  */
 export function ViewfinderCursor() {
   const cursorInLens = useCameraStageStore((s) => s.cursorInLens);
@@ -39,15 +38,14 @@ export function ViewfinderCursor() {
         cursorInLens ? "opacity-100 scale-100" : "opacity-0 scale-75"
       }`}
     >
-      {/* Viewfinder corner brackets */}
       <svg width="46" height="46" viewBox="0 0 46 46" fill="none">
-        <path d="M1 12V1H12" stroke="#6D28D9" strokeWidth="1.6" />
-        <path d="M34 1H45V12" stroke="#6D28D9" strokeWidth="1.6" />
-        <path d="M1 34V45H12" stroke="#6D28D9" strokeWidth="1.6" />
-        <path d="M34 45H45V34" stroke="#6D28D9" strokeWidth="1.6" />
-        <circle cx="23" cy="23" r="3.2" stroke="#6D28D9" strokeWidth="1.3" />
+        <path d="M1 12V1H12" stroke="#C9A24D" strokeWidth="1.6" />
+        <path d="M34 1H45V12" stroke="#C9A24D" strokeWidth="1.6" />
+        <path d="M1 34V45H12" stroke="#C9A24D" strokeWidth="1.6" />
+        <path d="M34 45H45V34" stroke="#C9A24D" strokeWidth="1.6" />
+        <circle cx="23" cy="23" r="3.2" stroke="#856118" strokeWidth="1.35" />
       </svg>
-      <span className="absolute -bottom-5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[#6D28D9] whitespace-nowrap">
+      <span className="absolute -bottom-5 text-[9px] font-semibold uppercase tracking-[0.16em] text-[var(--accent)] whitespace-nowrap">
         Drag · Focus
       </span>
     </div>

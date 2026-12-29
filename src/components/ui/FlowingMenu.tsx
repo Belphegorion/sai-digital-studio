@@ -4,16 +4,15 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import { useReducedMotion } from "motion/react";
-import type { ServiceItem } from "@/data/ourel";
+import type { StudioService } from "@/data/saiStudio";
 
 interface FlowingMenuProps {
-  items: ServiceItem[];
+  items: StudioService[];
 }
 
 /**
- * ReactBits FlowingMenu adapted cleanly for pure light + obsidian + royal-violet theme:
- * hovering/focusing any capability sweeps an obsidian marquee band with deliverables
- * smoothly across the row without trapping keyboard focus or breaking touch accordions.
+ * Interactive FlowingMenu adapted for Silk Ivory + 18K Champagne Gold + Dark Obsidian sweeps:
+ * hovering/focusing a discipline sweeps an obsidian + gold marquee strip without breaking keyboard navigation.
  */
 export function FlowingMenu({ items }: FlowingMenuProps) {
   const shouldReduce = useReducedMotion();
@@ -39,7 +38,7 @@ export function FlowingMenu({ items }: FlowingMenuProps) {
                   <span className="tabular-slate text-xs font-medium text-[var(--accent-bright)]">
                     {srv.num}
                   </span>
-                  <h3 className="font-display text-2xl xl:text-[28px] font-medium tracking-[-0.02em] text-[var(--ink-primary)]">
+                  <h3 className="font-display text-2xl xl:text-[28px] font-medium tracking-[-0.015em] text-[var(--ink-primary)]">
                     {srv.title}
                   </h3>
                 </div>
@@ -49,21 +48,21 @@ export function FlowingMenu({ items }: FlowingMenuProps) {
                     {srv.shortDescription}
                   </p>
                   <Link
-                    href={`/contact?service=${encodeURIComponent(srv.title)}`}
+                    href={`/contact?service=${encodeURIComponent(srv.serviceId)}`}
                     onFocus={() => setHoveredIdx(idx)}
                     onBlur={() => setHoveredIdx((prev) => (prev === idx ? null : prev))}
-                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-bright)] hover:text-[var(--accent-bright)] whitespace-nowrap transition-colors"
+                    className="inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-canvas)] text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--accent-metallic)] hover:text-[var(--accent-bright)] whitespace-nowrap transition-colors"
                   >
-                    <span>Request scope</span>
+                    <span>Book enquiry</span>
                     <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" />
                   </Link>
                 </div>
               </div>
 
-              {/* ReactBits Sweeping Royal Violet + Obsidian Hover Marquee Band */}
+              {/* Sweeping Obsidian + 18K Champagne Gold Hover Marquee Band */}
               <div
                 aria-hidden={!isActive}
-                className={`plinth-dark pointer-events-none absolute inset-0 z-20 bg-[#15141C] text-white flex items-center justify-between px-6 transition-opacity duration-200 ${
+                className={`plinth-dark pointer-events-none absolute inset-0 z-20 bg-[#141313] text-[#F5F0E6] flex items-center justify-between px-6 transition-opacity duration-200 ${
                   isActive ? "opacity-100" : "opacity-0"
                 }`}
               >
@@ -75,30 +74,30 @@ export function FlowingMenu({ items }: FlowingMenuProps) {
                   >
                     {[0, 1, 2].map((dup) => (
                       <div key={dup} className="flex items-center gap-6 shrink-0">
-                        <span className="font-display text-2xl xl:text-[28px] font-bold tracking-[-0.02em] text-white">
+                        <span className="font-display text-2xl xl:text-[28px] font-medium tracking-[-0.015em] text-[#F5F0E6]">
                           {srv.title}
                         </span>
-                        <span className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24D]" />
                         {srv.deliverables.map((d) => (
                           <span
                             key={`${dup}-${d}`}
-                            className="text-xs font-medium uppercase tracking-[0.12em] text-white/85"
+                            className="text-xs font-medium uppercase tracking-[0.12em] text-[#E2BE6B]"
                           >
                             {d}
                           </span>
                         ))}
-                        <span className="w-2 h-2 rounded-full bg-[#7C3AED]" />
+                        <span className="w-1.5 h-1.5 rounded-full bg-[#C9A24D]" />
                       </div>
                     ))}
                   </div>
                 </div>
 
                 <Link
-                  href={`/contact?service=${encodeURIComponent(srv.title)}`}
+                  href={`/contact?service=${encodeURIComponent(srv.serviceId)}`}
                   tabIndex={isActive ? 0 : -1}
-                  className="pointer-events-auto shrink-0 ml-6 inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-[#6D28D9] hover:bg-[#7C3AED] text-white text-xs font-semibold whitespace-nowrap transition-colors"
+                  className="pointer-events-auto shrink-0 ml-6 inline-flex items-center gap-1.5 min-h-[44px] px-5 rounded-full bg-[#C9A24D] hover:bg-[#E2BE6B] text-[#141313] text-xs font-semibold whitespace-nowrap transition-colors"
                 >
-                  <span>Request scope</span>
+                  <span>Book enquiry</span>
                   <ArrowRight size={14} strokeWidth={1.75} aria-hidden="true" />
                 </Link>
               </div>
@@ -152,10 +151,10 @@ export function FlowingMenu({ items }: FlowingMenuProps) {
                     ))}
                   </div>
                   <Link
-                    href={`/contact?service=${encodeURIComponent(srv.title)}`}
+                    href={`/contact?service=${encodeURIComponent(srv.serviceId)}`}
                     className="inline-flex items-center gap-1.5 min-h-[44px] text-xs font-medium text-[var(--accent-bright)]"
                   >
-                    <span>Request scope</span>
+                    <span>Book enquiry</span>
                     <ArrowRight size={14} strokeWidth={1.6} aria-hidden="true" />
                   </Link>
                 </div>

@@ -1,28 +1,31 @@
 import type { Metadata } from "next";
 import React from "react";
 import { WorkShowcase } from "@/components/WorkShowcase";
-import { ClientLogoWall } from "@/components/ClientLogoWall";
+import { ContactFormSection } from "@/components/ContactFormSection";
 
 export const metadata: Metadata = {
-  title: "Work",
+  title: "Portfolio Archive",
   description:
-    "Explore brand films, performance marketing creatives, micro-dramas, social series, and motion graphics produced in-house by Ourel Ads.",
+    "Explore wedding, pre-wedding, candid, engagement, and editorial fashion photography galleries from Sai Digital Studio in Odisha.",
 };
 
 export default function WorkPage() {
   return (
     <div className="pt-20 md:pt-24 bg-[var(--bg-canvas)] text-[var(--ink-primary)]">
-      <section className="max-w-[1380px] mx-auto px-4 sm:px-6 lg:px-10 py-12 md:py-16">
-        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.025em] leading-[1.04] text-[var(--ink-primary)] max-w-3xl mb-5">
-          Selected films, reels, and performance systems
+      <section className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 py-10 md:py-14 space-y-4">
+        <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+          Sai Digital Studio Archive
+        </span>
+        <h1 className="font-display text-4xl sm:text-5xl lg:text-6xl font-medium tracking-[-0.02em] leading-[1.04] max-w-4xl">
+          Stories captured across Odisha
         </h1>
         <p className="text-base sm:text-lg text-[var(--ink-secondary)] max-w-2xl leading-relaxed">
-          Crawlable production index across FinTech, Consumer Tech, EdTech, SaaS, and D2C categories. Videos stream only on click.
+          Browse real weddings, pre-weddings, candid celebrations, and editorial portraits photographed across Jagatsinghpur, Cuttack, Bhubaneswar, Puri, and Paradeep.
         </p>
       </section>
 
-      <WorkShowcase showHeaderCta={false} />
-      <ClientLogoWall />
+      <WorkShowcase />
+      <ContactFormSection />
     </div>
   );
 }

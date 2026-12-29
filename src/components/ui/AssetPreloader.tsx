@@ -1,69 +1,36 @@
 "use client";
 
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
-import { useGLTF } from "@react-three/drei";
-import { OurelMark } from "../OurelMark";
-import { CONFIRMED_CLIENTS, WORK_PROJECTS } from "@/data/ourel";
+import { PORTFOLIO_ITEMS, SHOWCASE_HIGHLIGHTS, SITE_INFO } from "@/data/saiStudio";
+import { SaiLogo } from "../SaiLogo";
 import { useCameraStageStore } from "@/store/cameraStage";
 
-const LoaderEmblemCanvas = dynamic(
-  () => import("../3d/LoaderEmblemCanvas").then((m) => m.LoaderEmblemCanvas),
-  {
-    ssr: false,
-    loading: () => (
-      <div
-        role="img"
-        aria-label="Interactive 3D optical aperture emblem"
-        className="w-52 h-52 sm:w-72 sm:h-72 flex items-center justify-center"
-      >
-        <div className="w-44 h-44 rounded-full border border-white/15 bg-white/[0.02] flex items-center justify-center">
-          <div className="w-12 h-12 rounded-full bg-[#7C3AED]/30 border border-[#A78BFA]/50" />
-        </div>
-      </div>
-    ),
-  }
-);
-
-const GLB_ASSETS = [
-  "/models/loader-emblem.glb",
+const CORE_CAMERA_GLBS = [
   "/models/lens-core.glb",
   "/models/body-cinema.glb",
   "/models/body-mirrorless.glb",
   "/models/body-rangefinder.glb",
-  "/models/ourel-icons.glb",
 ];
 
-const STATIC_IMAGE_ASSETS = [
-  "/images/posters/stage-0-lens.png",
-  "/images/posters/stage-1-cinema.png",
-  "/images/posters/stage-2-mirrorless.png",
-  "/images/posters/stage-3-rangefinder.png",
-  "/images/editorial/hero-bg.webp",
-  "/images/editorial/who-we-are.jpg",
-  "/images/editorial/why-choose.jpg",
-];
-
-const OUREL_BEATS = [
-  { letter: "O", label: "Outreach" },
-  { letter: "U", label: "Understanding" },
-  { letter: "R", label: "Reach" },
-  { letter: "E", label: "Engagement" },
-  { letter: "L", label: "Loyalty" },
+const DISCIPLINE_CHAPTERS = [
+  "Wedding",
+  "Pre-Wedding",
+  "Candid",
+  "Fashion",
+  "Films",
 ];
 
 declare global {
   interface Window {
-    __ourelPreloaded?: boolean;
+    __sdsPreloaded?: boolean;
   }
 }
 
 /**
- * Fullscreen Obsidian Studio Preloader Curtain:
- * - Preloads all 6 Sculta GLBs, all campaign stills, partner logos, and fonts.
- * - Holds an intentional 2.8s showcase window so visitors can orbit/tap the Sculta 3D iris
- *   and watch the O-U-R-E-L optical telemetry sequence smoothly count 00 -> 100.
- * - Exits via a sharp 580ms upward clip-path curtain wipe directly into Stage 0.
+ * Custom Silk Ivory & Champagne Gold Couture Preloader Curtain (zero clunky 3D gears):
+ * frames Sai Digital Studio's authentic circular folk-iris mark inside a rotating
+ * hairline compass gauge synced to real asset loading and lining serif numerals (00 -> 100),
+ * exiting smoothly via a 580ms upward silk clip-path wipe.
  */
 export function AssetPreloader() {
   const setAssetsReady = useCameraStageStore((s) => s.setAssetsReady);
@@ -74,22 +41,20 @@ export function AssetPreloader() {
   const [reducedMotion, setReducedMotion] = useState(false);
   const [progress, setProgress] = useState(0);
   const [loadedCount, setLoadedCount] = useState(0);
-  const [snapCount, setSnapCount] = useState(0);
-
-  const yawTextRef = useRef<HTMLSpanElement>(null);
-  const fStopTextRef = useRef<HTMLSpanElement>(null);
+  const [tilt, setTilt] = useState({ x: 0, y: 0 });
   const finishedRef = useRef(false);
   const realRatioRef = useRef(0);
-  const emblemReadyTsRef = useRef<number | null>(null);
 
   const allAssets = useMemo(() => {
     const imgs = new Set<string>([
-      ...STATIC_IMAGE_ASSETS,
-      ...CONFIRMED_CLIENTS.map((c) => c.logo),
-      ...WORK_PROJECTS.map((p) => p.poster),
+      "/images/brand/logo.png",
+      "/images/sai/og-cover.jpg",
+      "/images/sai/biswal.jpg",
+      ...SHOWCASE_HIGHLIGHTS.map((h) => h.image),
+      ...PORTFOLIO_ITEMS.map((p) => p.image),
     ]);
     return {
-      glbs: GLB_ASSETS,
+      glbs: CORE_CAMERA_GLBS,
       images: Array.from(imgs),
     };
   }, []);
@@ -100,7 +65,7 @@ export function AssetPreloader() {
     () => (instant = false) => {
       if (finishedRef.current) return;
       finishedRef.current = true;
-      window.__ourelPreloaded = true;
+      window.__sdsPreloaded = true;
       setProgress(100);
       setLoadPercent(100);
       setAssetsReady(true);
@@ -115,7 +80,7 @@ export function AssetPreloader() {
       window.setTimeout(() => {
         document.documentElement.dataset.preloaded = "true";
         setVisible(false);
-      }, 620);
+      }, 600);
     },
     [setAssetsReady, setLoadPercent]
   );
@@ -124,7 +89,7 @@ export function AssetPreloader() {
     const mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
     setReducedMotion(mqReduce.matches);
 
-    if (window.__ourelPreloaded) {
+    if (window.__sdsPreloaded) {
       finishPreload(true);
       return;
     }
@@ -132,8 +97,7 @@ export function AssetPreloader() {
     let cancelled = false;
     let completed = 0;
     let assetsDone = false;
-    const minTotalMs = mqReduce.matches ? 220 : 3200;
-    const minInteractiveEmblemMs = mqReduce.matches ? 0 : 2200;
+    const minShowcaseMs = mqReduce.matches ? 200 : 2500;
     const startTs = performance.now();
 
     const bumpAsset = () => {
@@ -142,14 +106,6 @@ export function AssetPreloader() {
       setLoadedCount(completed);
       realRatioRef.current = completed / totalAssets;
     };
-
-    GLB_ASSETS.forEach((url) => {
-      try {
-        useGLTF.preload(url);
-      } catch {
-        // fallback fetch warms HTTP cache cleanly
-      }
-    });
 
     const glbPromises = allAssets.glbs.map((url) =>
       fetch(url, { cache: "force-cache" })
@@ -179,36 +135,21 @@ export function AssetPreloader() {
       assetsDone = true;
     });
 
-    // Smoothly pace displayed percentage across both real asset loading and the 2.8s studio hold
     let rafId = 0;
     const tick = () => {
       if (cancelled || finishedRef.current) return;
       const elapsed = performance.now() - startTs;
-      const emblemElapsed =
-        emblemReadyTsRef.current !== null ? performance.now() - emblemReadyTsRef.current : 0;
-
-      const totalMet = elapsed >= minTotalMs;
-      const emblemMet =
-        minInteractiveEmblemMs === 0 ||
-        (emblemReadyTsRef.current !== null && emblemElapsed >= minInteractiveEmblemMs);
-
-      // Blend clock smoothly up to ~90% while waiting for emblem + interactive window, then resolve cleanly to 100
-      const timeRatio = Math.min(1, elapsed / minTotalMs);
-      const emblemRatio =
-        minInteractiveEmblemMs === 0
-          ? 1
-          : Math.min(1, emblemElapsed / minInteractiveEmblemMs);
-      const holdRatio = emblemReadyTsRef.current !== null ? Math.min(timeRatio, emblemRatio) : timeRatio * 0.72;
-      const easedHold = 1 - Math.pow(1 - holdRatio, 2.0);
+      const timeRatio = Math.min(1, elapsed / minShowcaseMs);
+      const easedTime = 1 - Math.pow(1 - timeRatio, 2.15);
       const effectiveRatio = assetsDone
-        ? easedHold
-        : Math.min(0.92, Math.min(easedHold, realRatioRef.current * 0.96 + 0.08));
+        ? easedTime
+        : Math.min(0.94, Math.min(easedTime, realRatioRef.current * 0.96 + 0.06));
       const nextPct = Math.min(100, Math.round(effectiveRatio * 100));
 
       setProgress(nextPct);
       setLoadPercent(nextPct);
 
-      if (assetsDone && totalMet && emblemMet) {
+      if (assetsDone && elapsed >= minShowcaseMs) {
         finishPreload(mqReduce.matches);
         return;
       }
@@ -217,10 +158,9 @@ export function AssetPreloader() {
     };
     rafId = window.requestAnimationFrame(tick);
 
-    // Safety fallback cap so slow/headless connections still enter cleanly
     const safetyTimer = window.setTimeout(() => {
       if (!cancelled) finishPreload(mqReduce.matches);
-    }, 6800);
+    }, 5200);
 
     return () => {
       cancelled = true;
@@ -229,23 +169,36 @@ export function AssetPreloader() {
     };
   }, [allAssets, finishPreload, setLoadPercent, totalAssets]);
 
+  useEffect(() => {
+    const mqFine = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!mqFine.matches || reducedMotion) return;
+    const onMove = (e: PointerEvent) => {
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = (e.clientY / Math.max(1, window.innerHeight)) * 2 - 1;
+      setTilt({ x: nx * 6, y: ny * 6 });
+    };
+    window.addEventListener("pointermove", onMove, { passive: true });
+    return () => window.removeEventListener("pointermove", onMove);
+  }, [reducedMotion]);
+
   if (!visible) return null;
 
-  const activeBeatIndex = Math.min(4, Math.floor((progress / 100) * 4.99));
-  const phaseText =
-    progress < 32
-      ? "Calibrating Sculta 3D optics"
-      : progress < 68
-        ? "Loading campaign photography & reels"
+  const activeChapter = Math.min(4, Math.floor((progress / 100) * 4.99));
+  const circumference = 2 * Math.PI * 104;
+  const phaseLabel =
+    progress < 34
+      ? "Preparing cinema optics & silk frames"
+      : progress < 72
+        ? "Curating Odisha wedding stories"
         : progress < 96
-          ? "Locking cinema stage timeline"
-          : "Stage ready · One Take";
+          ? "Calibrating portrait & colour profiles"
+          : "Welcome to Sai Digital Studio";
 
   return (
     <div
       role="status"
       aria-live="polite"
-      aria-label={`Loading Ourel Ads studio experience, ${progress} percent`}
+      aria-label={`Loading Sai Digital Studio experience, ${progress} percent`}
       style={{
         clipPath: exiting ? "inset(0 0 100% 0)" : "inset(0 0 0% 0)",
         opacity: reducedMotion && exiting ? 0 : 1,
@@ -253,28 +206,28 @@ export function AssetPreloader() {
           ? "opacity 220ms ease-out"
           : "clip-path 580ms cubic-bezier(0.77, 0, 0.175, 1)",
       }}
-      className="fixed inset-0 z-[80] bg-[#070709] text-[#F4F3F8] flex flex-col justify-between px-5 sm:px-10 py-6 sm:py-8 overflow-hidden select-none"
+      className="fixed inset-0 z-[80] bg-[var(--bg-canvas)] text-[var(--ink-primary)] flex flex-col justify-between px-5 sm:px-10 py-6 sm:py-8 overflow-hidden select-none"
     >
-      {/* Atmospheric studio key/rim radial glow */}
+      {/* Subtle sunlit golden champagne radial vignette */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(circle at 50% 48%, rgba(124, 58, 237, 0.20) 0%, rgba(124, 58, 237, 0.05) 30%, transparent 62%)",
+            "radial-gradient(circle at 50% 48%, rgba(201, 162, 77, 0.16) 0%, rgba(201, 162, 77, 0.04) 32%, transparent 66%)",
         }}
       />
 
-      {/* Top Studio Header Bar */}
+      {/* Top Atelier Header */}
       <div className="relative z-10 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <OurelMark size={32} />
+          <SaiLogo size={36} />
           <div className="flex flex-col">
-            <span className="font-body font-semibold text-xs sm:text-sm tracking-[0.14em] uppercase text-white/95">
-              Ourel Ads
+            <span className="font-display text-base font-semibold tracking-tight text-[var(--ink-primary)]">
+              {SITE_INFO.brand}
             </span>
-            <span className="text-[11px] text-white/50">
-              New Delhi · Bhopal
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              Est. {SITE_INFO.founded} · Jagatsinghpur, Odisha
             </span>
           </div>
         </div>
@@ -282,122 +235,137 @@ export function AssetPreloader() {
         <button
           type="button"
           onClick={() => finishPreload(true)}
-          className="inline-flex items-center min-h-[44px] px-4 rounded-full border border-white/15 bg-white/[0.04] hover:border-[#A78BFA] hover:text-white text-xs font-medium text-white/80 transition-colors"
+          className="inline-flex items-center min-h-[44px] px-4 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] hover:border-[var(--accent)] text-xs font-medium text-[var(--ink-primary)] transition-colors"
         >
           Skip intro →
         </button>
       </div>
 
-      {/* Center Stage: Interactive Sculta 3D Kinetic Iris + Flanking Live Telemetry */}
-      <div className="relative z-10 flex flex-col items-center justify-center gap-5 my-auto">
-        <div className="relative flex items-center justify-center gap-1.5 sm:gap-10">
-          {/* Left telemetry readout (visible across desktop & compact mobile) */}
-          <div className="flex flex-col items-end text-right min-w-[52px] sm:min-w-[116px] space-y-1">
-            <span className="text-[9px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.12em] text-white/45">
-              Aperture
-            </span>
-            <span
-              ref={fStopTextRef}
-              className="font-display text-sm sm:text-xl font-medium tabular-nums text-[#C4B5FD]"
-            >
-              T16.0
-            </span>
-          </div>
-
-          <div className="relative flex items-center justify-center">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -top-2.5 w-px h-2 bg-white/30"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute -bottom-2.5 w-px h-2 bg-white/30"
-            />
-            {snapCount > 0 && (
-              <span
-                key={snapCount}
-                aria-hidden="true"
-                className="pointer-events-none absolute w-40 h-40 sm:w-52 sm:h-52 rounded-full border border-[#A78BFA]/60 animate-ping"
-                style={{ animationDuration: "520ms", animationIterationCount: 1 }}
-              />
-            )}
-            <LoaderEmblemCanvas
-              progress={progress}
-              reducedMotion={reducedMotion}
-              yawTextRef={yawTextRef}
-              fStopTextRef={fStopTextRef}
-              onSnap={() => setSnapCount((c) => c + 1)}
-              onReady={() => {
-                if (emblemReadyTsRef.current === null) {
-                  emblemReadyTsRef.current = performance.now();
+      {/* Center Couture Viewfinder & Official Folk-Iris Compass Gauge (Zero Mechanical Gears) */}
+      <div className="relative z-10 flex flex-col items-center justify-center gap-6 my-auto">
+        <div
+          aria-label="Sai Digital Studio bespoke aperture frame"
+          className="relative w-60 h-60 sm:w-72 sm:h-72 flex items-center justify-center"
+          style={
+            reducedMotion
+              ? undefined
+              : {
+                  transform: `translate3d(${tilt.x}px, ${tilt.y}px, 0)`,
+                  transition: "transform 280ms cubic-bezier(0.22, 1, 0.36, 1)",
                 }
-              }}
-            />
-          </div>
+          }
+        >
+          {/* Thin architectural viewfinder corner brackets */}
+          <span aria-hidden="true" className="absolute top-2 left-2 w-4 h-4 border-t border-l border-[var(--accent-metallic)]" />
+          <span aria-hidden="true" className="absolute top-2 right-2 w-4 h-4 border-t border-r border-[var(--accent-metallic)]" />
+          <span aria-hidden="true" className="absolute bottom-2 left-2 w-4 h-4 border-b border-l border-[var(--accent-metallic)]" />
+          <span aria-hidden="true" className="absolute bottom-2 right-2 w-4 h-4 border-b border-r border-[var(--accent-metallic)]" />
 
-          {/* Right gimbal telemetry readout (visible across desktop & compact mobile) */}
-          <div className="flex flex-col items-start text-left min-w-[52px] sm:min-w-[116px] space-y-1">
-            <span className="text-[9px] sm:text-[11px] uppercase tracking-[0.1em] sm:tracking-[0.12em] text-white/45">
-              Yaw
-            </span>
-            <span
-              ref={yawTextRef}
-              className="font-display text-sm sm:text-xl font-medium tabular-nums text-white/90"
-            >
-              +00°
-            </span>
+          {/* Dual Champagne-Gold Focus & Compass SVG Gauge */}
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 240 240"
+            className="w-full h-full"
+          >
+            <circle
+              cx="120"
+              cy="120"
+              r="104"
+              fill="none"
+              stroke="rgba(133, 97, 24, 0.14)"
+              strokeWidth="1"
+            />
+            <circle
+              cx="120"
+              cy="120"
+              r="94"
+              fill="none"
+              stroke="rgba(201, 162, 77, 0.32)"
+              strokeWidth="0.8"
+              strokeDasharray="2 7"
+              className="origin-center animate-compass-slow"
+            />
+            <circle
+              cx="120"
+              cy="120"
+              r="104"
+              fill="none"
+              stroke="var(--accent-metallic)"
+              strokeWidth="1.6"
+              strokeDasharray={circumference}
+              strokeDashoffset={circumference - (circumference * progress) / 100}
+              strokeLinecap="round"
+              transform="rotate(-90 120 120)"
+            />
+          </svg>
+
+          {/* Centered Brand Heritage Medallion */}
+          <div
+            className="absolute flex items-center justify-center rounded-full bg-[#FAF7F0] border border-[#C9A24D]/55 p-3 shadow-[0_12px_36px_rgba(133,97,24,0.14)]"
+            style={{
+              width: "126px",
+              height: "126px",
+              transform: reducedMotion
+                ? undefined
+                : `rotate(${Math.round(progress * 0.45)}deg) scale(${0.96 + (progress / 100) * 0.05})`,
+              transition: "transform 180ms ease-out",
+            }}
+          >
+            <img
+              src="/images/brand/logo.png"
+              alt="Sai Digital Studio ceremonial aperture mark"
+              width={110}
+              height={110}
+              className="w-full h-full object-contain rounded-full"
+            />
           </div>
         </div>
 
-        {/* O-U-R-E-L Beat Sequencer & Staggered Lattice Cue */}
+        {/* Poetic Discipline Pills */}
         <div className="flex flex-col items-center gap-3 text-center">
-          <div className="flex items-center gap-1.5 sm:gap-2.5" aria-hidden="true">
-            {OUREL_BEATS.map((beat, idx) => {
-              const reached = idx <= activeBeatIndex;
+          <div className="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2" aria-hidden="true">
+            {DISCIPLINE_CHAPTERS.map((label, idx) => {
+              const reached = idx <= activeChapter;
               return (
-                <div
-                  key={beat.letter}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-medium transition-colors duration-200 ${
+                <span
+                  key={label}
+                  className={`px-3 py-1 rounded-full border text-[11px] font-medium transition-colors duration-200 ${
                     reached
-                      ? "border-[#8B5CF6]/60 bg-[#7C3AED]/15 text-white"
-                      : "border-white/10 bg-white/[0.02] text-white/35"
+                      ? "border-[var(--accent-metallic)] bg-[var(--accent-subtle)] text-[var(--ink-primary)]"
+                      : "border-[var(--rule-hairline)] bg-transparent text-[var(--ink-muted)]"
                   }`}
                 >
-                  <span className="font-display font-semibold">{beat.letter}</span>
-                  <span className="hidden sm:inline">{beat.label}</span>
-                </div>
+                  {label}
+                </span>
               );
             })}
           </div>
-
-          <p className="text-xs font-medium text-white/60">
-            {snapCount > 0
-              ? `Shutter snap ×${snapCount} · Drag to orbit 3D aperture`
-              : `Drag or tap 3D iris · ${phaseText}`}
+          <p className="font-accent text-base sm:text-lg text-[var(--ink-secondary)]">
+            {phaseLabel}
           </p>
         </div>
       </div>
 
-      {/* Bottom Telemetry Strip + 1px Razor Hairline Progress */}
+      {/* Bottom Editorial Telemetry Strip + 1px Champagne Gold Progress Rule */}
       <div className="relative z-10 space-y-4">
         <div className="flex items-end justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-xs text-white/60 tabular-nums">
-              {String(loadedCount).padStart(2, "0")} / {String(totalAssets).padStart(2, "0")} studio assets
+            <p className="text-xs text-[var(--ink-muted)] tabular-slate">
+              {String(loadedCount).padStart(2, "0")} / {String(totalAssets).padStart(2, "0")} curated assets
             </p>
-            <p className="text-xs text-[#C4B5FD]">
-              {phaseText}
+            <p className="text-xs font-medium text-[var(--accent)]">
+              Jagatsinghpur · Cuttack · Bhubaneswar · Puri · Paradeep
             </p>
           </div>
 
-          <p className="font-display text-5xl sm:text-7xl font-semibold tracking-[-0.04em] leading-none tabular-nums text-white">
+          <p className="font-display text-5xl sm:text-7xl font-semibold tracking-[-0.03em] leading-none text-[var(--ink-primary)]">
             {String(progress).padStart(2, "0")}
           </p>
         </div>
 
-        <div className="relative w-full h-px bg-white/15 overflow-hidden">
+        <div className="relative w-full h-px bg-[var(--rule-hairline)] overflow-hidden">
           <div
-            className="h-full w-full bg-[#8B5CF6] origin-left transition-transform duration-150 ease-out"
+            className="h-full w-full bg-[var(--accent-metallic)] origin-left transition-transform duration-150 ease-out"
             style={{ transform: `scaleX(${Math.max(0.02, progress / 100)})` }}
           />
         </div>

@@ -22,39 +22,28 @@ export const MOTION_TOKENS = {
   },
   duration: {
     fast: 0.35,
-    normal: 0.65,
-    hero: 0.95,
+    normal: 0.7,
+    hero: 1.0,
     morph: 1.05,
-    loaderExit: 0.55,
+    loaderExit: 0.58,
   },
   scroll: {
-    scrubLens: 0.75,
+    scrubLens: 0.8,
     scrubText: 0.55,
   },
 } as const;
 
 export type CameraStageId = 0 | 1 | 2 | 3 | 4;
 
-export interface CameraHotspotSpec {
-  id: string;
-  nodeName: string;
-  label: string;
-  spec: string;
-  position: [number, number, number];
-}
-
 export interface CameraStageMeta {
   id: CameraStageId;
   sectionId: string;
   indexLabel: string;
   shortName: string;
-  ourelLetter: string;
-  ourelWord: string;
+  craftLabel: string;
   serviceTie: string;
   headline: string;
-  accentWord: string;
   summary: string;
-  badgeText: string;
   align: "hero" | "left" | "right" | "lineup";
   metrics: {
     focalLengthMm: number;
@@ -64,7 +53,6 @@ export interface CameraStageMeta {
     sensorLabel: string;
     weightGrams: number;
   };
-  hotspots: CameraHotspotSpec[];
   posterSrc: string;
 }
 
@@ -74,46 +62,20 @@ export const CAMERA_STAGES: CameraStageMeta[] = [
     sectionId: "stage-optics",
     indexLabel: "00",
     shortName: "50mm Prime Core",
-    ourelLetter: "O",
-    ourelWord: "Outreach",
-    serviceTie: "We build ideas that build brands.",
-    headline: "One continuous optical core.",
-    accentWord: "build brands",
+    craftLabel: "Sai Optical Core",
+    serviceTie: "Wedding · Pre-Wedding · Candid · Films",
+    headline: "Premium photography for your once-in-a-lifetime moments.",
     summary:
-      "Every Ourel Ads production starts with a single sharp strategic frame before any rig rolls on set in New Delhi or Bhopal.",
-    badgeText: "Stage 00 · Optical Core",
+      "Based in Jagatsinghpur, Odisha. We capture authentic emotions with a cinematic, luxury finish.",
     align: "hero",
     metrics: {
       focalLengthMm: 50,
       focalSuffix: "mm",
       apertureStop: 1.4,
       aperturePrefix: "T",
-      sensorLabel: "46.5mm Image Circle",
+      sensorLabel: "Full Frame Prime",
       weightGrams: 640,
     },
-    hotspots: [
-      {
-        id: "hs-front-glass",
-        nodeName: "glass_front",
-        label: "Multi-Coated Front Element",
-        spec: "Aspheric low-dispersion glass with violet anti-flare coating (IOR 1.62).",
-        position: [0.22, 0.2, 1.08],
-      },
-      {
-        id: "hs-focus-ring",
-        nodeName: "ring_focus",
-        label: "300-Degree Follow Focus",
-        spec: "40-rib machined control barrel rotating live with cursor position.",
-        position: [-0.46, 0.14, 0.78],
-      },
-      {
-        id: "hs-iris-blades",
-        nodeName: "ring_aperture",
-        label: "9-Blade Circular Diaphragm",
-        spec: "Interactive aperture iris actuating smoothly between T1.4 and T11 on hover.",
-        position: [0.42, -0.18, 0.38],
-      },
-    ],
     posterSrc: "/images/posters/stage-0-lens.png",
   },
   {
@@ -121,46 +83,20 @@ export const CAMERA_STAGES: CameraStageMeta[] = [
     sectionId: "stage-cinema",
     indexLabel: "01",
     shortName: "Cinema Rig",
-    ourelLetter: "U·R",
-    ourelWord: "Understanding & Reach",
-    serviceTie: "Brand Films & TVCs",
-    headline: "Flagship cinema storytelling built for launch scale.",
-    accentWord: "launch scale",
+    craftLabel: "Wedding Films",
+    serviceTie: "Wedding Photography & Cinematography",
+    headline: "Cinematic wedding storytelling crafted to relive forever.",
     summary:
-      "When flagship campaigns call for controlled studio lighting and large-format latitude, our prime glass locks straight onto an in-house cinema body.",
-    badgeText: "01 · Cinema Body",
+      "When grand wedding celebrations unfold across Cuttack, Bhubaneswar, Puri, and Jagatsinghpur, our prime glass locks directly into a stabilized 4K cinema body.",
     align: "left",
     metrics: {
       focalLengthMm: 35,
       focalSuffix: "mm",
       apertureStop: 1.5,
       aperturePrefix: "T",
-      sensorLabel: "Full Frame Open Gate",
+      sensorLabel: "4K Open Gate Cinema",
       weightGrams: 2180,
     },
-    hotspots: [
-      {
-        id: "hs-cin-handle",
-        nodeName: "cinema_handle",
-        label: "Cheeseplate & Top Rig",
-        spec: "Machined top plate and studio grab handle supporting overhead & Steadicam builds.",
-        position: [0.08, 0.88, -0.58],
-      },
-      {
-        id: "hs-cin-monitor",
-        nodeName: "cinema_monitor",
-        label: "Director Reference Monitor",
-        spec: "Client-village calibrated monitoring feed for instant creative sign-off on floor.",
-        position: [0.76, 0.18, -0.56],
-      },
-      {
-        id: "hs-cin-rails",
-        nodeName: "cinema_matte_rails",
-        label: "Dual 15mm Support Bridge",
-        spec: "Rigid steel rod bridge for matte boxes, wireless focus motors, and base balance.",
-        position: [-0.27, -0.62, 0.48],
-      },
-    ],
     posterSrc: "/images/posters/stage-1-cinema.png",
   },
   {
@@ -168,46 +104,20 @@ export const CAMERA_STAGES: CameraStageMeta[] = [
     sectionId: "stage-mirrorless",
     indexLabel: "02",
     shortName: "Mirrorless Hybrid",
-    ourelLetter: "E",
-    ourelWord: "Engagement",
-    serviceTie: "Performance Marketing Videos",
-    headline: "Agile hybrid rigs engineered for scroll-stopping hooks.",
-    accentWord: "scroll-stopping",
+    craftLabel: "Pre-Wedding & Fashion",
+    serviceTie: "Pre / Post Wedding Photography",
+    headline: "Effortless pre-wedding warmth & editorial grace.",
     summary:
-      "The cinema cage peels away in seconds while the same core glass locks onto a compact hybrid chassis built for multi-ratio 9:16 + 16:9 conversion shoots.",
-    badgeText: "02 · Mirrorless Hybrid",
+      "Compact hybrid bodies move effortlessly through golden-hour coastlines and heritage courtyards across Odisha for romantic portraits and designer lookbooks.",
     align: "right",
     metrics: {
       focalLengthMm: 50,
       focalSuffix: "mm",
       apertureStop: 1.2,
       aperturePrefix: "f/",
-      sensorLabel: "35mm High-Speed BSI",
+      sensorLabel: "High-Speed Full Frame",
       weightGrams: 1390,
     },
-    hotspots: [
-      {
-        id: "hs-mir-evf",
-        nodeName: "mirrorless_evf_housing",
-        label: "Hybrid Pentaprism EVF",
-        spec: "High-refresh framing finder built for run-and-gun founder and creator spots.",
-        position: [0.0, 0.62, -0.34],
-      },
-      {
-        id: "hs-mir-grip",
-        nodeName: "mirrorless_grip",
-        label: "Deep Tactile Grip & Trigger",
-        spec: "Rapid vertical-to-horizontal re-rigging between paid social hook variations.",
-        position: [-0.68, 0.08, -0.18],
-      },
-      {
-        id: "hs-mir-dials",
-        nodeName: "mirrorless_dials",
-        label: "Dual Exposure Command Dials",
-        spec: "Machined steel custom wheels locked to fast frame-rate ramp presets.",
-        position: [0.54, 0.48, -0.28],
-      },
-    ],
     posterSrc: "/images/posters/stage-2-mirrorless.png",
   },
   {
@@ -215,71 +125,41 @@ export const CAMERA_STAGES: CameraStageMeta[] = [
     sectionId: "stage-rangefinder",
     indexLabel: "03",
     shortName: "Rangefinder Film",
-    ourelLetter: "L",
-    ourelWord: "Loyalty",
-    serviceTie: "Micro-Dramas & Storytelling",
-    headline: "Human-scale rangefinder warmth for stories people finish.",
-    accentWord: "stories",
+    craftLabel: "Candid Stories",
+    serviceTie: "Candid Wedding Photography",
+    headline: "Unposed candid moments captured without intrusion.",
     summary:
-      "Compact, unobtrusive, and tactile. Our rangefinder form factor reflects how we direct intimate founder profiles and episodic micro-dramas that linger.",
-    badgeText: "03 · Rangefinder Film",
+      "Quiet and discreet around sacred rituals, tearing smiles, and joyful baraat evenings — preserving unscripted emotion just as it happened.",
     align: "left",
     metrics: {
       focalLengthMm: 35,
       focalSuffix: "mm",
       apertureStop: 1.4,
       aperturePrefix: "f/",
-      sensorLabel: "24×36mm Frame",
+      sensorLabel: "24×36mm Documentary",
       weightGrams: 1120,
     },
-    hotspots: [
-      {
-        id: "hs-rf-vf",
-        nodeName: "rangefinder_vf_glass",
-        label: "Optical Brightline Finder",
-        spec: "Sapphire-coated rangefinder window seeing beyond the active frame border.",
-        position: [0.68, 0.34, -0.05],
-      },
-      {
-        id: "hs-rf-advance",
-        nodeName: "rangefinder_advance_lever",
-        label: "Mechanical Film Advance",
-        spec: "Milled chrome throw lever and soft-release shutter collar.",
-        position: [-0.62, 0.48, -0.25],
-      },
-      {
-        id: "hs-rf-dial",
-        nodeName: "rangefinder_shutter_dial",
-        label: "Precision Shutter Deck",
-        spec: "Solid-metal brushed top plate calibrated for intentional narrative pacing.",
-        position: [-0.28, 0.48, -0.25],
-      },
-    ],
     posterSrc: "/images/posters/stage-3-rangefinder.png",
   },
   {
     id: 4,
     sectionId: "stage-lineup",
     indexLabel: "04",
-    shortName: "Full Lineup",
-    ourelLetter: "OUREL",
-    ourelWord: "Delivery",
-    serviceTie: "Under One Roof",
-    headline: "Three camera formats, one strategic mind.",
-    accentWord: "strategic mind",
+    shortName: "Complete Lineup",
+    craftLabel: "Sai Digital Studio",
+    serviceTie: "Full Coverage",
+    headline: "Three camera formats, one timeless aesthetic.",
     summary:
-      "Select any configuration to jump back through the build, inspect hardware details, or share your upcoming campaign brief.",
-    badgeText: "04 · Complete Kit",
+      "Select any optical setup to revisit our workflow or explore transparent 1 to 4-day wedding packages across coastal Odisha.",
     align: "lineup",
     metrics: {
-      focalLengthMm: 50,
-      focalSuffix: "mm",
+      focalLengthMm: 35,
+      focalSuffix: "–85mm",
       apertureStop: 1.4,
       aperturePrefix: "T",
-      sensorLabel: "Multi-Format System",
-      weightGrams: 4690,
+      sensorLabel: "Full Frame Lineup",
+      weightGrams: 1390,
     },
-    hotspots: [],
-    posterSrc: "/images/posters/stage-0-lens.png",
+    posterSrc: "/images/posters/stage-1-cinema.png",
   },
 ];

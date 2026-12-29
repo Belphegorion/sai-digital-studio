@@ -77,26 +77,26 @@ export function ScrollVelocity() {
   if (shouldReduce) {
     return (
       <div className="py-5 border-y border-[var(--rule-hairline)] text-center space-y-2">
-        <p className="font-display text-sm font-medium uppercase tracking-[0.14em] text-[var(--ink-primary)]">
-          Brand Films · Performance Video · Micro-Dramas · Motion GFX
+        <p className="font-display text-sm font-medium uppercase tracking-[0.16em] text-[var(--ink-primary)]">
+          Wedding · Pre-Wedding · Candid · Fashion · Cinema Films
         </p>
         <p className="text-xs font-medium uppercase tracking-[0.14em] text-[var(--accent-bright)]">
-          Outreach · Understanding · Reach · Engagement · Loyalty
+          Jagatsinghpur · Cuttack · Bhubaneswar · Puri · Paradeep
         </p>
       </div>
     );
   }
 
   return (
-    <div aria-hidden="true" className="w-full overflow-hidden py-4 bg-[var(--bg-surface)]/50 backdrop-blur-[1px]">
+    <div aria-hidden="true" className="w-full overflow-hidden py-4 bg-[var(--bg-surface)]/55 backdrop-blur-[1px]">
       <VelocityRow
-        text="50MM T1.4 · 35MM F/1.4 · 9-BLADE IRIS · ASPHERIC GLASS · CINEMA · MIRRORLESS · RANGEFINDER"
-        baseVelocity={-2.6}
+        text="WEDDING · PRE-WEDDING · CANDID · FASHION · CINEMA FILMS · EST. 2018 · SAI DIGITAL STUDIO"
+        baseVelocity={-2.4}
         accentDot={true}
       />
       <VelocityRow
-        text="BRAND FILMS · PERFORMANCE VIDEO · MICRO-DRAMAS · NEW DELHI HQ · BHOPAL SOUNDSTAGE"
-        baseVelocity={2.2}
+        text="JAGATSINGHPUR · CUTTACK · BHUBANESWAR · PURI · PARADEEP · ODISHA"
+        baseVelocity={2.0}
         accentDot={false}
       />
     </div>

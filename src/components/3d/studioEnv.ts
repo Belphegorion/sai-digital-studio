@@ -5,9 +5,9 @@ import * as THREE from "three";
 let cachedEnvTexture: THREE.DataTexture | null = null;
 
 /**
- * Generates one lightweight shared procedural equirectangular studio reflection
- * DataTexture (128x64) without offscreen WebGLRenderTarget / PMREM allocations,
- * keeping multiple small 3D viewports crisp, fast, and immune to context FBO loss.
+ * Generates one shared procedural golden-hour studio reflection DataTexture (128x64)
+ * with warm sunlit cream softbox highlights and champagne-gold edge rim kickers,
+ * keeping R3F optical metals & glass glowing warmly on Light Silk Ivory canvases.
  */
 export function getSharedStudioEnvTexture(): THREE.DataTexture {
   if (cachedEnvTexture) return cachedEnvTexture;
@@ -17,48 +17,48 @@ export function getSharedStudioEnvTexture(): THREE.DataTexture {
   const data = new Uint8Array(width * height * 4);
 
   for (let y = 0; y < height; y++) {
-    const v = y / (height - 1); // 0 bottom -> 1 top
+    const v = y / (height - 1);
     for (let x = 0; x < width; x++) {
       const u = x / (width - 1);
       const idx = (y * width + x) * 4;
 
-      // Ambient deep obsidian base
-      let r = 34;
-      let g = 32;
-      let b = 48;
+      // Warm dark umber ambient base
+      let r = 38;
+      let g = 34;
+      let b = 29;
 
-      // Overhead softbox band
-      if (v > 0.72) {
-        const k = Math.min(1, (v - 0.72) / 0.22);
-        r += k * 215;
+      // Overhead softbox ivory skylight
+      if (v > 0.68) {
+        const k = Math.min(1, (v - 0.68) / 0.25);
+        r += k * 218;
         g += k * 212;
-        b += k * 225;
+        b += k * 196;
       }
 
-      // Warm cream key reflection strip on left azimuth
+      // Warm key strip on left azimuth
       const keyDist = Math.abs(u - 0.22);
-      if (keyDist < 0.14 && v > 0.28 && v < 0.85) {
-        const k = (1 - keyDist / 0.14) * 0.92;
-        r += k * 210;
-        g += k * 204;
-        b += k * 195;
+      if (keyDist < 0.16 && v > 0.24 && v < 0.86) {
+        const k = (1 - keyDist / 0.16) * 0.94;
+        r += k * 228;
+        g += k * 214;
+        b += k * 184;
       }
 
-      // Crisp electric violet rim strip on right azimuth
+      // Honey-champagne gold rim kicker on right azimuth
       const rimDist = Math.abs(u - 0.78);
-      if (rimDist < 0.15 && v > 0.22 && v < 0.86) {
-        const k = (1 - rimDist / 0.15) * 0.95;
-        r += k * 155;
-        g += k * 112;
-        b += k * 245;
+      if (rimDist < 0.16 && v > 0.22 && v < 0.86) {
+        const k = (1 - rimDist / 0.16) * 0.95;
+        r += k * 238;
+        g += k * 192;
+        b += k * 96;
       }
 
-      // Subtle cool studio floor bounce
-      if (v < 0.24) {
-        const k = 1 - v / 0.24;
-        r += k * 52;
-        g += k * 50;
-        b += k * 78;
+      // Soft warm silk floor bounce
+      if (v < 0.25) {
+        const k = 1 - v / 0.25;
+        r += k * 76;
+        g += k * 68;
+        b += k * 54;
       }
 
       data[idx] = Math.min(255, Math.round(r));

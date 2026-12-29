@@ -3,168 +3,167 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, X } from "lucide-react";
-import { OurelMark } from "./OurelMark";
-import { Magnet } from "./ui/Magnet";
+import { Menu, Phone, X } from "lucide-react";
+import { SITE_INFO } from "@/data/saiStudio";
+import { SaiLogo } from "./SaiLogo";
 import { CharRollText } from "./ui/CharRollText";
 import { ThemeToggle } from "./ui/ThemeToggle";
 
 const NAV_LINKS = [
-  { href: "/work", label: "Work" },
-  { href: "/services", label: "Services" },
-  { href: "/about", label: "About" },
-  { href: "/testimonials", label: "Testimonials" },
+  { label: "Portfolio", href: "/work" },
+  { label: "Films", href: "/films" },
+  { label: "Services", href: "/services" },
+  { label: "Packages", href: "/packages" },
+  { label: "About", href: "/about" },
 ];
 
 export function SiteHeader() {
   const pathname = usePathname();
-  const [scrolled, setScrolled] = useState(false);
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 36);
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    setMenuOpen(false);
+    setDrawerOpen(false);
   }, [pathname]);
 
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!drawerOpen) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") setDrawerOpen(false);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menuOpen]);
+  }, [drawerOpen]);
 
   return (
-    <>
-      <a
-        href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-4 focus:py-2 focus:bg-[#7C3AED] focus:text-white focus:rounded-full focus:text-sm focus:font-medium"
-      >
-        Skip to main content
-      </a>
-
-      <header
-        className={`fixed top-0 inset-x-0 z-50 transition-[background-color,backdrop-filter,border-color] duration-300 ${
-          scrolled
-            ? "liquid-glass-light border-b border-[var(--rule-hairline)]"
-            : "bg-transparent border-b border-transparent"
-        }`}
-      >
-        <div className="max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-10 h-16 md:h-[72px] flex items-center justify-between gap-2 sm:gap-4">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2.5 min-w-[44px] min-h-[44px] shrink-0"
-            aria-label="Ourel Ads homepage"
-          >
-            <OurelMark size={32} />
-            <span className="hidden md:inline font-body font-semibold text-sm tracking-[0.12em] uppercase text-[var(--ink-primary)] whitespace-nowrap">
-              Ourel Ads
+    <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-[var(--bg-canvas)]/92 border-b border-[var(--rule-hairline)] transition-colors duration-200">
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 h-16 md:h-20 flex items-center justify-between gap-4">
+        {/* Official Brand Emblem + Wordmark */}
+        <Link
+          href="/"
+          className="inline-flex items-center gap-3 group min-h-[44px]"
+        >
+          <SaiLogo size={38} />
+          <span className="flex flex-col leading-none">
+            <span className="font-display text-xl md:text-[22px] font-medium tracking-[-0.015em] text-[var(--ink-primary)] group-hover:text-[var(--accent-bright)] transition-colors">
+              Sai Digital Studio
             </span>
+            <span className="hidden sm:inline-block text-[10px] uppercase tracking-[0.16em] text-[var(--ink-muted)] mt-1">
+              Jagatsinghpur · Est. 2018
+            </span>
+          </span>
+        </Link>
+
+        {/* Desktop Nav */}
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-6">
+          {NAV_LINKS.map((item) => {
+            const active =
+              pathname === item.href ||
+              (item.href !== "/" && pathname.startsWith(item.href));
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`text-sm font-medium tracking-tight min-h-[44px] inline-flex items-center px-1 border-b-2 transition-colors duration-200 ${
+                  active
+                    ? "text-[var(--accent-bright)] border-[var(--accent-metallic)]"
+                    : "text-[var(--ink-secondary)] border-transparent hover:text-[var(--ink-primary)] hover:border-[var(--rule-strong)]"
+                }`}
+              >
+                <CharRollText text={item.label} />
+              </Link>
+            );
+          })}
+        </nav>
+
+        {/* Right Controls */}
+        <div className="flex items-center gap-2 sm:gap-3">
+          <a
+            href={SITE_INFO.phoneHref}
+            className="hidden xl:inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-medium tabular-nums text-[var(--ink-secondary)] hover:text-[var(--accent-bright)] transition-colors"
+            aria-label={`Call ${SITE_INFO.phone}`}
+          >
+            <Phone size={14} strokeWidth={1.75} aria-hidden="true" />
+            <span>{SITE_INFO.phone}</span>
+          </a>
+
+          <ThemeToggle />
+
+          <Link
+            href="/contact"
+            className="hidden sm:inline-flex items-center justify-center min-h-[44px] px-5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-medium transition-colors border border-[var(--accent-metallic)]/40"
+          >
+            <CharRollText
+              text="Book Now"
+              className="[&>span:last-child]:text-[var(--accent-ink)]"
+            />
           </Link>
 
-          <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-1 lg:gap-2">
+          <button
+            type="button"
+            onClick={() => setDrawerOpen((prev) => !prev)}
+            aria-expanded={drawerOpen}
+            aria-controls="mobile-nav-drawer"
+            aria-label={drawerOpen ? "Close navigation menu" : "Open navigation menu"}
+            className="lg:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--rule-strong)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
+          >
+            {drawerOpen ? <X size={19} aria-hidden="true" /> : <Menu size={19} aria-hidden="true" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Navigation Drawer */}
+      {drawerOpen && (
+        <div
+          id="mobile-nav-drawer"
+          className="lg:hidden border-t border-[var(--rule-hairline)] bg-[var(--bg-canvas)] px-5 py-6 space-y-5"
+        >
+          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
             {NAV_LINKS.map((item) => {
               const active =
                 pathname === item.href ||
-                (item.href === "/work" && pathname.startsWith("/work/"));
+                (item.href !== "/" && pathname.startsWith(item.href));
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group px-3.5 py-2 min-h-[44px] inline-flex items-center text-[14px] font-medium rounded-full transition-colors duration-150 whitespace-nowrap ${
+                  onClick={() => setDrawerOpen(false)}
+                  className={`min-h-[48px] px-3 rounded-[8px] flex items-center justify-between text-lg font-display font-medium ${
                     active
-                      ? "text-[var(--accent-bright)] bg-[var(--accent-subtle)]"
-                      : "text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
-                  }`}
-                >
-                  <CharRollText text={item.label} />
-                </Link>
-              );
-            })}
-          </nav>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <ThemeToggle />
-
-            <Magnet strength={0.2}>
-              <Link
-                href="/contact"
-                className="group relative overflow-hidden btn-primary text-[13px] md:text-[14px] px-3.5 sm:px-5"
-              >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-700 ease-out bg-gradient-to-r from-transparent via-white/20 to-transparent"
-                />
-                <span className="relative z-10">
-                  <CharRollText
-                    text="Start a project"
-                    className="text-white [&>span:last-child]:text-white"
-                  />
-                </span>
-              </Link>
-            </Magnet>
-
-            <button
-              type="button"
-              onClick={() => setMenuOpen((v) => !v)}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-              className="md:hidden inline-flex items-center justify-center w-11 h-11 rounded-full border border-[var(--rule-hairline)] bg-[var(--bg-surface)] text-[var(--ink-primary)]"
-            >
-              {menuOpen ? <X size={18} strokeWidth={1.6} /> : <Menu size={18} strokeWidth={1.6} />}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {menuOpen && (
-        <div
-          id="mobile-nav-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Mobile Navigation"
-          className="fixed inset-0 z-40 md:hidden bg-[var(--bg-canvas)] pt-20 pb-8 px-6 flex flex-col justify-between border-t border-[var(--rule-hairline)]"
-        >
-          <nav aria-label="Mobile menu links" className="flex flex-col divide-y divide-[var(--rule-hairline)]">
-            {NAV_LINKS.map((item) => {
-              const active = pathname === item.href;
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setMenuOpen(false)}
-                  className={`py-4 min-h-[52px] flex items-center justify-between font-display text-2xl font-medium tracking-tight ${
-                    active ? "text-[var(--accent-bright)]" : "text-[var(--ink-primary)]"
+                      ? "bg-[var(--accent-subtle)] text-[var(--accent-bright)]"
+                      : "text-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span className="text-sm font-body font-normal text-[var(--ink-secondary)]">→</span>
+                  <span className="text-xs uppercase tracking-widest text-[var(--ink-muted)]">
+                    &rarr;
+                  </span>
                 </Link>
               );
             })}
           </nav>
 
-          <div className="pt-6 border-t border-[var(--rule-hairline)] space-y-3 text-sm text-[var(--ink-secondary)]">
-            <p className="font-medium text-[var(--ink-primary)]">New Delhi HQ · Bhopal Studio</p>
-            <div className="flex flex-wrap gap-4">
-              <a href="tel:+918076292036" className="underline underline-offset-4 text-[var(--ink-primary)] py-1">
-                +91 80762 92036
+          <div className="pt-4 border-t border-[var(--rule-hairline)] flex flex-col gap-3">
+            <Link
+              href="/contact"
+              onClick={() => setDrawerOpen(false)}
+              className="w-full min-h-[48px] rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--accent-ink)] text-sm font-medium flex items-center justify-center"
+            >
+              Book Consultation &amp; Dates
+            </Link>
+
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--ink-secondary)] pt-1">
+              <a
+                href={SITE_INFO.phoneHref}
+                className="min-h-[44px] inline-flex items-center gap-1.5 font-medium text-[var(--ink-primary)]"
+              >
+                <Phone size={14} aria-hidden="true" />
+                <span>{SITE_INFO.phone}</span>
               </a>
-              <a href="mailto:info@ourelads.com" className="underline underline-offset-4 text-[var(--ink-primary)] py-1">
-                info@ourelads.com
-              </a>
+              <span>Redhua, Jagatsinghpur · {SITE_INFO.pinCode}</span>
             </div>
           </div>
         </div>
       )}
-    </>
+    </header>
   );
 }

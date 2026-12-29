@@ -219,11 +219,11 @@ function SceneController({
         />
         <Lightformer
           form="rect"
-          intensity={2.8}
+          intensity={2.9}
           position={[5, 1.8, -1.5]}
           scale={[4, 6, 1]}
           rotation={[0, -Math.PI / 2, 0]}
-          color="#ddd6fe"
+          color="#f3d89b"
         />
         <Lightformer
           form="rect"
@@ -231,7 +231,7 @@ function SceneController({
           position={[0, 1.5, -5.5]}
           scale={[11, 2.5, 1]}
           rotation={[0, 0, 0]}
-          color="#ffffff"
+          color="#fffaf0"
         />
         <Lightformer
           form="ring"
@@ -239,14 +239,14 @@ function SceneController({
           position={[0, -4, 1]}
           scale={[8, 8, 1]}
           rotation={[-Math.PI / 2, 0, 0]}
-          color="#d4d4df"
+          color="#e5dcc8"
         />
       </Environment>
 
-      <directionalLight position={[3.5, 4.5, 4]} intensity={1.35} color="#ffffff" />
-      <directionalLight position={[-4.5, 2, -2]} intensity={0.95} color="#c4b5fd" />
-      <directionalLight position={[0, -1.5, -4]} intensity={0.6} color="#e4e4ee" />
-      <ambientLight intensity={0.42} />
+      <directionalLight position={[3.5, 4.5, 4]} intensity={1.45} color="#fffcf5" />
+      <directionalLight position={[-4.5, 2, -2]} intensity={1.0} color="#edd395" />
+      <directionalLight position={[0, -1.5, -4]} intensity={0.65} color="#f3ece0" />
+      <ambientLight intensity={0.48} />
 
       <group ref={rigRef}>
         <LensCore enableIdleAndInteractive={true} onLoaded={handleHeroLoaded} />

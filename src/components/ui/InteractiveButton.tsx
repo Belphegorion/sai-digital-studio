@@ -36,8 +36,8 @@ export function InteractiveButton({
 
   const baseStyles =
     variant === "primary"
-      ? "group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[var(--accent)] text-white font-medium text-sm leading-none whitespace-nowrap shadow-sm border border-white/15"
-      : "group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] font-medium text-sm leading-none whitespace-nowrap border border-[var(--rule-strong)] hover:border-[var(--accent-bright)]";
+      ? "group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[var(--accent)] text-[var(--accent-ink)] font-medium text-sm leading-none whitespace-nowrap shadow-sm border border-[var(--accent-metallic)]/40"
+      : "group relative overflow-hidden inline-flex items-center justify-center gap-2.5 min-h-[44px] px-5 sm:px-6 py-2.5 rounded-full bg-[var(--bg-surface)] text-[var(--ink-primary)] font-medium text-sm leading-none whitespace-nowrap border border-[var(--rule-strong)] hover:border-[var(--accent-metallic)]";
 
   const innerContent = (
     <>

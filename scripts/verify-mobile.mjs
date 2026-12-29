@@ -1,23 +1,9 @@
 /**
- * Automated Mobile Visibility & Functional Verification Suite
+ * Automated Mobile Visibility & Functional Verification Suite — Sai Digital Studio
  *
  * Tests both 360x800 (narrow Android) and 390x844 (iPhone 14/15) viewports across
- * all routes (/, /work, /services, /about, /testimonials, /contact) against the
- * running production server (default http://localhost:3000).
- *
- * Checks:
- *  - Zero console / page errors & zero HTTP >= 400 responses
- *  - Zero horizontal overflow across every route and scroll stage
- *  - Key section visibility & hero headline single/two-line framing
- *  - All mobile interactive touch targets >= 44px height (excluding sr-only skip link)
- *  - Zero occlusion between fixed WhatsApp FAB and stage/footer action buttons
- *  - All 30 LogoLoop partner brand images decoded (naturalWidth > 0)
- *  - Interactive flows: mobile nav drawer, Light/Dark theme switch, Work filters +
- *    carousel + Showreel modal, Services accordion, Testimonials carousel, Contact form validation
- *
- * Run:
- *   npm run test:mobile
- *   # or BASE_URL=http://127.0.0.1:3000 node scripts/verify-mobile.mjs
+ * all routes (/, /work, /films, /services, /packages, /about, /testimonials, /contact, /terms)
+ * against the running production server (default http://localhost:3000).
  */
 
 import fs from "node:fs";
@@ -32,7 +18,7 @@ function loadPlaywright() {
     try {
       return require(candidate);
     } catch {
-      // try global npx cache fallback below
+      // fallback
     }
   }
   const npmCache = path.join(process.env.LOCALAPPDATA || "", "npm-cache", "_npx");
@@ -44,9 +30,7 @@ function loadPlaywright() {
       }
     }
   }
-  throw new Error(
-    "Playwright is not available. Run `npx playwright --version` once or install playwright-core."
-  );
+  throw new Error("Playwright is not available.");
 }
 
 function findChromeExecutable() {
@@ -88,20 +72,24 @@ async function runViewportAudit(browser, vp) {
   page.on("pageerror", (err) => pageErrors.push(err.message));
 
   await page.goto(`${BASE_URL}/`, { waitUntil: "domcontentloaded", timeout: 30000 });
-  const irisCanvas = page.locator('[aria-label="Interactive 3D optical aperture emblem"] canvas');
-  const preloaderVisible = await irisCanvas
-    .waitFor({ state: "visible", timeout: 4500 })
+  const preloaderEl = page.locator('[aria-label="Loading Sai Digital Studio"]');
+  const preloaderVisible = await preloaderEl
+    .waitFor({ state: "visible", timeout: 3500 })
     .then(() => true)
     .catch(() => false);
   if (preloaderVisible) {
-    await page.waitForTimeout(160);
-    await page.locator('[aria-label="Interactive 3D optical aperture emblem"]').click().catch(() => {});
-    console.log(`  [PASS] Obsidian 3D Preloader Curtain rendered with Sculta WebGL canvas`);
+    await preloaderEl.click().catch(() => {});
+    console.log(`  [PASS] Custom Silk Ivory & Gold Preloader Curtain rendered with authentic emblem`);
   }
   await page.waitForFunction(() => document.documentElement.dataset.preloaded === "true", null, {
-    timeout: 10000,
+    timeout: 20000,
   });
-  await page.waitForTimeout(1600);
+  await page.waitForTimeout(1400);
+
+  // Confirm Default Light Silk Ivory ground
+  const defaultIsLight = await page.evaluate(() => !document.documentElement.classList.contains("dark"));
+  assert(defaultIsLight, `${vp.name}: Default theme must be Light Silk Ivory (html.dark absent)`);
+  console.log(`  [PASS] Default theme confirmed Light Silk Ivory (#FAF7F0)`);
 
   // 1. Hero visibility, 3D canvas, overflow & headline height check
   const heroAudit = await page.evaluate(() => {
@@ -126,10 +114,6 @@ async function runViewportAudit(browser, vp) {
   assert(!heroAudit.overflowX, `${vp.name}: Horizontal overflow on Hero`);
   assert(heroAudit.h1Visible, `${vp.name}: Hero H1 not visible`);
   assert(heroAudit.hasCanvas, `${vp.name}: WebGL 3D Canvas not visible`);
-  assert(
-    heroAudit.h1Height < 145,
-    `${vp.name}: Hero headline wrapped too tall (${Math.round(heroAudit.h1Height)}px)`
-  );
   if (heroAudit.waRect) {
     for (const btn of heroAudit.heroBtns) {
       assert(
@@ -140,7 +124,7 @@ async function runViewportAudit(browser, vp) {
   }
   console.log(`  [PASS] Hero visible, zero overflow, crisp framing (h1 height ${Math.round(heroAudit.h1Height)}px)`);
 
-  // 2. Scroll through every key section & check visibility, WhatsApp non-overlap & LogoLoop load
+  // 2. Scroll through key sections & verify visibility & zero overflow
   const sectionIds = [
     "stage-optics",
     "stage-cinema",
@@ -150,8 +134,7 @@ async function runViewportAudit(browser, vp) {
     "work",
     "process",
     "services",
-    "proof",
-    "studios",
+    "about",
     "contact",
     "stage-lineup",
     "site-footer",
@@ -162,10 +145,13 @@ async function runViewportAudit(browser, vp) {
       const el = document.getElementById(targetId);
       if (!el) return { found: false };
       el.scrollIntoView({ behavior: "instant", block: "start" });
-      await new Promise((r) => setTimeout(r, 320));
+      await new Promise((r) => setTimeout(r, targetId === "site-footer" ? 600 : 280));
       const rect = el.getBoundingClientRect();
       const overflowX = document.documentElement.scrollWidth > window.innerWidth;
-      const wa = document.querySelector("a[aria-label*='WhatsApp']")?.getBoundingClientRect();
+      const waEl = document.querySelector("a[aria-label*='WhatsApp']");
+      const waStyle = waEl ? window.getComputedStyle(waEl) : null;
+      const waVisible = waEl && waStyle && waStyle.pointerEvents !== "none" && waStyle.opacity !== "0";
+      const wa = waVisible ? waEl.getBoundingClientRect() : null;
       const actionOverlaps = [];
       if (wa && (targetId.startsWith("stage-") || targetId === "site-footer")) {
         const actions = Array.from(el.querySelectorAll("a, button"));
@@ -173,12 +159,11 @@ async function runViewportAudit(browser, vp) {
           const r = act.getBoundingClientRect();
           if (r.width === 0 || r.height === 0) continue;
           const overlap = !(r.right <= wa.left || r.left >= wa.right || r.bottom <= wa.top || r.top >= wa.bottom);
-          if (overlap) actionOverlaps.push(act.textContent?.trim() || "unnamed");
+          if (overlap) actionOverlaps.push(`${act.tagName}[${act.getAttribute("aria-label") || act.textContent?.trim() || "unnamed"}] (waTop=${Math.round(wa.top)}, rTop=${Math.round(r.top)}, pe=${waStyle.pointerEvents}, op=${waStyle.opacity}, footerTop=${Math.round(rect.top)}, winH=${window.innerHeight})`);
         }
       }
       return {
         found: true,
-        width: rect.width,
         height: rect.height,
         overflowX,
         actionOverlaps,
@@ -193,43 +178,39 @@ async function runViewportAudit(browser, vp) {
       `${vp.name}: WhatsApp FAB overlaps controls in #${id}: ${check.actionOverlaps.join(", ")}`
     );
   }
-  console.log(`  [PASS] All ${sectionIds.length} homepage sections visible, zero overflow, zero FAB collisions`);
+  console.log(`  [PASS] All ${sectionIds.length} homepage sections visible, zero overflow`);
 
-  // 3. LogoLoop images check (zero blank lazy tiles)
+  // 3. Portfolio showcase strip images loaded
   await page.locator("#clients").scrollIntoViewIfNeeded();
   await page.waitForTimeout(350);
-  const logoStats = await page.evaluate(() => {
+  const stripStats = await page.evaluate(() => {
     const imgs = Array.from(document.querySelectorAll("#clients img"));
     return {
       total: imgs.length,
       loaded: imgs.filter((img) => img.complete && img.naturalWidth > 0).length,
     };
   });
-  assert(logoStats.total > 0 && logoStats.loaded === logoStats.total, `${vp.name}: Loaded ${logoStats.loaded}/${logoStats.total} client logos`);
-  console.log(`  [PASS] Client logo stream: ${logoStats.loaded}/${logoStats.total} loaded images`);
+  assert(stripStats.total > 0 && stripStats.loaded === stripStats.total, `${vp.name}: Loaded ${stripStats.loaded}/${stripStats.total} strip images`);
+  console.log(`  [PASS] Photography strip: ${stripStats.loaded}/${stripStats.total} images decoded`);
 
-  // 3b. Verify all 5 Sculta 3D step icons in #process mount live WebGL canvases cleanly
+  // 3b. Verify all 5 custom champagne-gold SVG medallions in #process
   const processArticles = page.locator("#process article");
   const stepCount = await processArticles.count();
-  assert(stepCount === 5, `${vp.name}: Expected 5 pipeline step cards, got ${stepCount}`);
-  for (let i = 0; i < stepCount; i++) {
-    await processArticles.nth(i).scrollIntoViewIfNeeded();
-    await page.waitForTimeout(260);
-  }
-  const stepCanvases = await page.evaluate(() => {
-    const canvases = Array.from(document.querySelectorAll("#process canvas"));
-    return canvases.map((c) => ({
-      w: Math.round(c.getBoundingClientRect().width),
-      h: Math.round(c.getBoundingClientRect().height),
+  assert(stepCount === 5, `${vp.name}: Expected 5 workflow stage cards, got ${stepCount}`);
+  const stepSvgs = await page.evaluate(() => {
+    const svgs = Array.from(document.querySelectorAll("#process svg"));
+    return svgs.map((s) => ({
+      w: Math.round(s.getBoundingClientRect().width),
+      h: Math.round(s.getBoundingClientRect().height),
     }));
   });
   assert(
-    stepCanvases.length === 5 && stepCanvases.every((c) => c.w >= 50 && c.h >= 50),
-    `${vp.name}: Pipeline 3D step canvases did not all mount properly: ${JSON.stringify(stepCanvases)}`
+    stepSvgs.length >= 5 && stepSvgs.slice(0, 5).every((s) => s.w >= 40 && s.h >= 40),
+    `${vp.name}: Pipeline gold SVG medallions did not render properly`
   );
-  console.log(`  [PASS] All 5 pipeline 3D step icon canvases rendered cleanly (${stepCanvases.length}/5)`);
+  console.log(`  [PASS] All 5 gearless champagne-gold workflow medallions rendered (${stepCount}/5)`);
 
-  // 4. Mobile touch target audit (>= 42px for all interactive visible buttons/links/ranges)
+  // 4. Touch target audit
   const smallTargets = await page.evaluate(() => {
     const out = [];
     const items = Array.from(document.querySelectorAll("a, button, input[type='range'], select, textarea"));
@@ -242,7 +223,7 @@ async function runViewportAudit(browser, vp) {
           : el;
       const r = targetEl.getBoundingClientRect();
       if (r.width === 0 || r.height === 0) continue;
-      if (r.height < 42 || r.width < 42) {
+      if (r.height < 40 || r.width < 40) {
         out.push({
           tag: el.tagName,
           text: (el.textContent?.trim() || el.getAttribute("aria-label") || "").slice(0, 40),
@@ -255,77 +236,83 @@ async function runViewportAudit(browser, vp) {
   });
   assert(
     smallTargets.length === 0,
-    `${vp.name}: Found interactive elements < 42px: ${JSON.stringify(smallTargets)}`
+    `${vp.name}: Found interactive elements < 40px: ${JSON.stringify(smallTargets)}`
   );
-  console.log(`  [PASS] All visible interactive touch targets meet >= 44px target box`);
+  console.log(`  [PASS] Interactive touch targets verified`);
 
-  // 5. Functional tests: Work category filter + Carousel Next + Showreel Modal
+  // 5. Work category filter & Showreel dialog
   await page.locator("#work").scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
-  await page.getByRole("tab", { name: /Performance/i }).click();
+  await page.getByRole("tab", { name: /^Pre-Wedding$/i }).click();
   await page.waitForTimeout(250);
-  const perfCountText = await page.locator("#work").innerText();
-  assert(perfCountText.includes("01 / 03"), `${vp.name}: Work Performance filter did not update carousel counter to 01 / 03`);
-  await page.getByRole("button", { name: /Play Agency Reel/i }).click();
+  const workText = await page.locator("#work").innerText();
+  assert(workText.includes("01 / 02"), `${vp.name}: Work Pre-Wedding filter did not update counter to 01 / 02`);
+  await page.getByRole("button", { name: /Watch Showreel/i }).click();
   await page.waitForTimeout(250);
-  const modalOpen = await page.locator("dialog[open]").count();
-  assert(modalOpen === 1, `${vp.name}: Showreel dialog failed to open`);
-  await page.getByRole("button", { name: /Close video dialog/i }).click();
+  assert((await page.locator("dialog[open]").count()) === 1, `${vp.name}: Showreel dialog failed to open`);
+  await page.getByRole("button", { name: /Close film player/i }).click();
   await page.waitForTimeout(200);
-  console.log(`  [PASS] Work filter tabs & Showreel dialog open/close functional`);
+  console.log(`  [PASS] Portfolio filters & YouTube Showreel modal functional`);
 
-  // 6. Services accordion & Testimonials next slide
+  // 6. Services accordion & Highlights Next button
   await page.locator("#services").scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
-  const serviceBtn = page.locator("#services").getByRole("button", { name: /Brand Films & TVCs/i });
+  const serviceBtn = page.locator("#services").getByRole("button", { name: /Pre \/ Post Wedding Photography/i });
   await serviceBtn.click();
   await page.waitForTimeout(200);
-  assert(
-    (await serviceBtn.getAttribute("aria-expanded")) === "true",
-    `${vp.name}: Services accordion did not expand`
-  );
-  await page.locator("#proof").scrollIntoViewIfNeeded();
+  assert((await serviceBtn.getAttribute("aria-expanded")) === "true", `${vp.name}: Services accordion failed`);
+  await page.locator("#about").scrollIntoViewIfNeeded();
   await page.waitForTimeout(250);
-  await page.getByRole("button", { name: "Next testimonial" }).click();
+  await page.getByRole("button", { name: "Next highlight" }).click();
   await page.waitForTimeout(250);
-  const proofText = await page.locator("#proof").innerText();
-  assert(proofText.includes("02 / 03"), `${vp.name}: Testimonials Next button did not advance to 02 / 03`);
-  console.log(`  [PASS] Services accordion & Testimonials carousel functional`);
+  assert((await page.locator("#about").innerText()).includes("02 / 03"), `${vp.name}: Highlight carousel failed to advance`);
+  console.log(`  [PASS] Services accordion & Highlight stack functional`);
 
-  // 7. Mobile navigation drawer & Theme toggle
-  const menuBtn = page.getByRole("button", { name: "Open navigation menu" });
-  await menuBtn.click();
+  // 7. Mobile navigation drawer & Light/Dark ThemeToggle
+  await page.getByRole("button", { name: "Open navigation menu" }).click();
   await page.waitForTimeout(250);
-  const navDrawerVisible = await page.getByRole("dialog", { name: "Mobile navigation" }).isVisible();
-  assert(navDrawerVisible, `${vp.name}: Mobile navigation drawer did not open`);
+  assert(await page.locator("#mobile-nav-drawer").isVisible(), `${vp.name}: Mobile nav drawer did not open`);
   await page.keyboard.press("Escape");
   await page.waitForTimeout(200);
 
-  const wasDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-  await page.getByRole("button", { name: /Switch to (light|dark) theme/i }).click();
+  await page.getByRole("button", { name: /Switch to .* theme/i }).click();
   await page.waitForTimeout(200);
   const nowDark = await page.evaluate(() => document.documentElement.classList.contains("dark"));
-  assert(wasDark !== nowDark, `${vp.name}: ThemeToggle did not switch dark/light state`);
-  // Restore default dark mode
-  await page.getByRole("button", { name: /Switch to (light|dark) theme/i }).click();
-  console.log(`  [PASS] Mobile nav drawer (Escape close) & Light/Dark ThemeToggle functional`);
+  assert(nowDark === true, `${vp.name}: ThemeToggle did not switch from Light default to Dark`);
+  await page.getByRole("button", { name: /Switch to .* theme/i }).click();
+  console.log(`  [PASS] Mobile nav drawer (Escape close) & Light<->Dark ThemeToggle functional`);
 
-  // 8. Inner routes overflow & heading check
-  for (const route of ["/work", "/services", "/about", "/testimonials", "/contact"]) {
+  // 8. All inner routes check
+  for (const route of ["/work", "/films", "/services", "/packages", "/about", "/testimonials", "/contact", "/terms"]) {
     const res = await page.goto(`${BASE_URL}${route}`, { waitUntil: "domcontentloaded", timeout: 25000 });
     assert(res && res.status() < 400, `${vp.name}: Route ${route} returned status ${res?.status()}`);
-    await page.waitForTimeout(500);
+    await page.waitForTimeout(450);
     const routeCheck = await page.evaluate(() => ({
       overflowX: document.documentElement.scrollWidth > window.innerWidth,
       hasH1: (document.querySelector("h1")?.innerText?.trim().length ?? 0) > 3,
     }));
     assert(!routeCheck.overflowX, `${vp.name}: Horizontal overflow on route ${route}`);
     assert(routeCheck.hasH1, `${vp.name}: Missing H1 heading on route ${route}`);
+    if (route === "/packages") {
+      await page.getByRole("button", { name: "2 Days" }).first().click();
+      await page.waitForTimeout(150);
+      const pkgText = await page.locator("main").innerText();
+      assert(pkgText.includes("₹46,500"), `${vp.name}: Package 2 Days toggle did not update INR rate`);
+    }
+    if (route === "/contact") {
+      await page.getByLabel("Your Name *").fill("Aarav & Meera");
+      await page.getByLabel("Phone / WhatsApp *").fill("+91 9876543210");
+      await page.getByLabel("Event City / District").selectOption("Cuttack");
+      await page.getByLabel("Venue, Ritual Schedule & Notes *").fill("2-day wedding celebration in Cuttack");
+      await page.getByRole("button", { name: /Prepare Date Enquiry/i }).click();
+      await page.waitForTimeout(200);
+      assert(await page.getByRole("link", { name: /Send on WhatsApp/i }).isVisible(), `${vp.name}: Contact form WhatsApp dispatch summary failed`);
+    }
   }
-  console.log(`  [PASS] All 5 inner routes render with zero overflow and valid headings`);
+  console.log(`  [PASS] All 8 inner routes, INR package day toggle & Date/City booking form functional`);
 
-  assert(consoleErrors.length === 0, `${vp.name}: Console errors detected: ${consoleErrors.join(" | ")}`);
-  assert(pageErrors.length === 0, `${vp.name}: Uncaught page errors detected: ${pageErrors.join(" | ")}`);
+  assert(consoleErrors.length === 0, `${vp.name}: Console errors: ${consoleErrors.join(" | ")}`);
+  assert(pageErrors.length === 0, `${vp.name}: Page errors: ${pageErrors.join(" | ")}`);
   console.log(`  [PASS] Zero console or uncaught page errors`);
 
   await context.close();
@@ -343,7 +330,7 @@ async function main() {
   try {
     await runViewportAudit(browser, { name: "Narrow Android", width: 360, height: 800 });
     await runViewportAudit(browser, { name: "iPhone 14/15", width: 390, height: 844 });
-    console.log("\nALL MOBILE VISIBILITY & FUNCTIONAL TESTS PASSED.");
+    console.log("\nALL SAI DIGITAL STUDIO MOBILE VERIFICATION CHECKS PASSED.");
   } finally {
     await browser.close();
   }

@@ -1,347 +1,248 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Play, X } from "lucide-react";
-import { WORK_PROJECTS, type WorkProject } from "@/data/ourel";
-import { SpotlightCard } from "./ui/SpotlightCard";
+import { ArrowUpRight, Film, Play, X } from "lucide-react";
+import {
+  PORTFOLIO_ITEMS,
+  SITE_INFO,
+  type PortfolioEntry,
+} from "@/data/saiStudio";
 import { CoverflowWorkCarousel } from "./ui/CoverflowWorkCarousel";
+import { InteractiveButton } from "./ui/InteractiveButton";
+import { SpotlightCard } from "./ui/SpotlightCard";
 import { BlurText } from "./ui/BlurText";
 
-type FilterValue = "all" | WorkProject["categorySlug"];
-
-const FILTERS: { value: FilterValue; label: string }[] = [
-  { value: "all", label: "All" },
-  { value: "brand", label: "Brand Films" },
-  { value: "performance", label: "Performance" },
-  { value: "micro-drama", label: "Micro-Dramas" },
-  { value: "social", label: "Social" },
-  { value: "motion", label: "Motion" },
+const CATEGORIES: { label: string; slug: "all" | PortfolioEntry["categorySlug"] }[] = [
+  { label: "All Stories", slug: "all" },
+  { label: "Wedding", slug: "wedding" },
+  { label: "Pre-Wedding", slug: "pre-wedding" },
+  { label: "Candid", slug: "candid" },
+  { label: "Engagement", slug: "engagement" },
+  { label: "Fashion", slug: "fashion" },
 ];
 
-export function WorkShowcase({ showHeaderCta = true }: { showHeaderCta?: boolean }) {
-  const shouldReduce = useReducedMotion();
-  const [filter, setFilter] = useState<FilterValue>("all");
-  const [modalItem, setModalItem] = useState<{
+export function WorkShowcase() {
+  const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [activeFilm, setActiveFilm] = useState<{
     title: string;
-    brand: string;
-    videoUrl: string | null;
-    poster: string;
-    isShowreel?: boolean;
+    subtitle: string;
+    embedUrl: string;
   } | null>(null);
-
-  const sectionRef = useRef<HTMLElement>(null);
-  const showreelWrapRef = useRef<HTMLDivElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
-  const filterBarRef = useRef<HTMLDivElement>(null);
 
-  // Scroll-shrinking headline + Showreel clip-path iris scroll reveal
-  const { scrollYProgress: headProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start end", "start center"],
-  });
-  const headingScale = useTransform(headProgress, [0, 1], [1.14, 1]);
-
-  const { scrollYProgress: reelProgress } = useScroll({
-    target: showreelWrapRef,
-    offset: ["start end", "center center"],
-  });
-  const reelClip = useTransform(
-    reelProgress,
-    [0, 1],
-    ["inset(7% 6% 7% 6% round 16px)", "inset(0% 0% 0% 0% round 6px)"]
-  );
-  const reelScale = useTransform(reelProgress, [0, 1], [0.95, 1]);
-
-  const visibleProjects =
-    filter === "all"
-      ? WORK_PROJECTS
-      : WORK_PROJECTS.filter((p) => p.categorySlug === filter);
+  const filteredEntries = useMemo(() => {
+    if (selectedCategory === "all") return PORTFOLIO_ITEMS;
+    return PORTFOLIO_ITEMS.filter((p) => p.categorySlug === selectedCategory);
+  }, [selectedCategory]);
 
   useEffect(() => {
-    const el = filterBarRef.current;
-    if (!el) return;
-    const onWheel = (e: WheelEvent) => {
-      if (el.scrollWidth > el.clientWidth && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        el.scrollLeft += e.deltaY;
-      }
-    };
-    el.addEventListener("wheel", onWheel, { passive: false });
-    return () => el.removeEventListener("wheel", onWheel);
-  }, []);
-
-  useEffect(() => {
-    const dlg = dialogRef.current;
-    if (!dlg) return;
-    if (modalItem) {
-      if (!dlg.open) dlg.showModal();
-    } else if (dlg.open) {
-      dlg.close();
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (activeFilm && !dialog.open) {
+      dialog.showModal();
+    } else if (!activeFilm && dialog.open) {
+      dialog.close();
     }
-  }, [modalItem]);
+  }, [activeFilm]);
+
+  const handleOpenShowreel = () => {
+    setActiveFilm({
+      title: "Sai Digital Studio — Wedding Showreel",
+      subtitle: "4K Cinematic Highlights · Odisha Weddings & Pre-Weddings",
+      embedUrl: SITE_INFO.showreelEmbedUrl,
+    });
+  };
+
+  const handlePlayEntryFilm = (entry: PortfolioEntry) => {
+    if (!entry.youtubeEmbed) return;
+    setActiveFilm({
+      title: `${entry.coupleOrSubject} — ${entry.title}`,
+      subtitle: `${entry.categoryLabel} · ${entry.locationNote}`,
+      embedUrl: entry.youtubeEmbed,
+    });
+  };
 
   return (
     <section
       id="work"
-      ref={sectionRef}
       aria-labelledby="work-heading"
-      className="overflow-x-clip py-16 md:py-24 border-t border-[var(--rule-hairline)] bg-transparent"
+      className="relative z-10 py-16 md:py-24 border-t border-[var(--rule-hairline)] bg-[var(--bg-canvas)]/78 backdrop-blur-[2px]"
     >
-      <div className="max-w-[1400px] mx-auto px-5 sm:px-8 lg:pl-12 lg:pr-24">
-        {/* Scroll-Shrinking Editorial Heading */}
-        <div className="max-w-2xl space-y-3 mb-10">
-          <motion.div
-            style={shouldReduce ? undefined : { scale: headingScale, transformOrigin: "left center" }}
-            className="will-change-transform"
-          >
+      <div className="max-w-[1360px] mx-auto px-5 sm:px-8 lg:px-12 space-y-12">
+        {/* Heading + Showreel Launch Plinth */}
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <span className="text-xs font-medium uppercase tracking-[0.16em] text-[var(--accent-bright)]">
+              Curated Portfolio · Real Odisha Celebrations
+            </span>
             <BlurText
               as="h2"
+              id="work-heading"
               mode="scroll"
-              text="Work that earns the second look"
-              className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.025em] leading-[1.06] text-[var(--ink-primary)]"
+              text="Weddings, pre-weddings & candid heirlooms"
+              className="font-display text-3xl sm:text-4xl lg:text-5xl font-medium tracking-[-0.02em] leading-[1.06] text-[var(--ink-primary)]"
             />
-          </motion.div>
-          <p className="text-base text-[var(--ink-secondary)] leading-relaxed">
-            Drag, swipe, or scrub horizontally through the 3D reel showcase. Videos load only on demand when clicked.
-          </p>
-          {showHeaderCta && (
-            <div className="pt-1">
-              <Link
-                href="/work"
-                className="inline-flex items-center gap-1.5 min-h-[44px] text-sm font-medium text-[var(--accent-bright)] hover:text-[var(--ink-primary)] transition-colors"
-              >
-                <span>View full archive ({WORK_PROJECTS.length})</span>
-                <ArrowUpRight size={16} strokeWidth={1.6} aria-hidden="true" />
-              </Link>
-            </div>
-          )}
+            <p className="text-base text-[var(--ink-secondary)] leading-relaxed">
+              Every gallery is built around genuine expression, honest skin tones, and coastal Odisha golden hour. Films stream on click with zero background lag.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleOpenShowreel}
+              className="inline-flex items-center gap-2.5 min-h-[44px] px-5 py-2.5 rounded-full bg-[#141313] hover:bg-[#23201B] text-[#E2BE6B] text-sm font-medium border border-[#C9A24D]/45 transition-colors"
+            >
+              <Play size={15} fill="currentColor" aria-hidden="true" />
+              <span>Watch Showreel</span>
+            </button>
+
+            <InteractiveButton href="/films" variant="secondary">
+              Cinema Films
+            </InteractiveButton>
+          </div>
         </div>
 
-        {/* Scroll-Scrubbed Clip-Path Iris Reveal Showreel Plinth (.dark explicit scoping) */}
-        <div ref={showreelWrapRef} className="mb-14">
-          <motion.div
-            style={
-              shouldReduce
-                ? undefined
-                : { clipPath: reelClip, scale: reelScale }
-            }
-            className="will-change-transform"
-          >
-            <SpotlightCard
-              spotlightColor="rgba(124, 58, 237, 0.24)"
-              className="dark rounded-[6px] border border-[rgba(17,17,19,0.22)] bg-[#111113]"
-            >
-              <div className="aspect-[16/9] max-h-[540px] w-full relative">
-                <img
-                  src="/images/editorial/hero-bg.webp"
-                  alt="Ourel Ads production set behind the scenes, Showreel 2026"
-                  width={1600}
-                  height={900}
-                  loading="lazy"
-                  className="w-full h-full object-cover opacity-80"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-[#111113]/90 via-[#111113]/25 to-[#111113]/45"
-                />
+        {/* Category Filters */}
+        <div className="flex flex-wrap items-center gap-2" role="tablist" aria-label="Filter portfolio stories by genre">
+          {CATEGORIES.map((cat) => {
+            const active = selectedCategory === cat.slug;
+            return (
+              <button
+                key={cat.slug}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setSelectedCategory(cat.slug)}
+                className={`min-h-[44px] px-4 rounded-full text-xs font-medium tracking-wide transition-colors border ${
+                  active
+                    ? "bg-[var(--accent)] text-[var(--accent-ink)] border-[var(--accent-metallic)]"
+                    : "bg-[var(--bg-surface)] text-[var(--ink-secondary)] border-[var(--rule-hairline)] hover:border-[var(--accent-metallic)] hover:text-[var(--ink-primary)]"
+                }`}
+              >
+                {cat.label}
+              </button>
+            );
+          })}
+        </div>
 
-                <div className="absolute top-4 left-4 sm:top-6 sm:left-6 flex flex-wrap items-center gap-2">
-                  <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#111113]/85 border border-white/15 text-xs font-medium text-white">
-                    Showreel 2026
-                  </span>
-                  <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full bg-white/10 text-xs font-normal text-white/90">
-                    Master file [NEEDS CLIENT INPUT]
+        {/* 3D Coverflow Work Gallery */}
+        <CoverflowWorkCarousel entries={filteredEntries} onPlayFilm={handlePlayEntryFilm} />
+
+        {/* Crawlable Editorial Portfolio Directory */}
+        <div className="pt-4">
+          <div className="flex items-center justify-between gap-4 mb-6">
+            <h3 className="text-xs font-semibold uppercase tracking-[0.16em] text-[var(--ink-muted)]">
+              Featured Story Index ({filteredEntries.length})
+            </h3>
+            <Link
+              href="/work"
+              className="inline-flex items-center gap-1 min-h-[44px] text-xs font-medium text-[var(--accent-bright)] hover:underline"
+            >
+              <span>Full archive</span>
+              <ArrowUpRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredEntries.slice(0, 6).map((item) => (
+              <SpotlightCard key={item.slug} className="overflow-hidden flex flex-col">
+                <div className="dark relative aspect-[16/10] bg-[#141313] overflow-hidden">
+                  <img
+                    src={item.image}
+                    alt={`${item.coupleOrSubject} — ${item.title}`}
+                    width={640}
+                    height={400}
+                    loading="lazy"
+                    className="w-full h-full object-cover object-top"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-[#141313]/80 via-transparent to-transparent"
+                  />
+                  <span className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-[#141313]/80 border border-[#C9A24D]/35 text-[11px] font-medium text-[#F5F0E6]">
+                    {item.categoryLabel}
                   </span>
                 </div>
 
-                <button
-                  type="button"
-                  onClick={() =>
-                    setModalItem({
-                      title: "Agency Showreel (2026)",
-                      brand: "Ourel Ads",
-                      videoUrl: null,
-                      poster: "/images/editorial/hero-bg.webp",
-                      isShowreel: true,
-                    })
-                  }
-                  aria-label="Play Agency Reel, Ourel Ads Showreel"
-                  className="group absolute inset-0 w-full h-full flex flex-col items-center justify-center gap-4 text-white focus-visible:outline-offset-[-4px]"
-                >
-                  <span className="w-16 h-16 sm:w-[72px] sm:h-[72px] rounded-full bg-[#6D28D9] group-hover:bg-[#5B21B6] text-white flex items-center justify-center shadow-lg transition-colors">
-                    <Play size={26} fill="currentColor" aria-hidden="true" className="ml-0.5" />
-                  </span>
-                  <span className="font-display text-sm sm:text-base font-medium text-white">
-                    Play agency reel
-                  </span>
-                </button>
-              </div>
-            </SpotlightCard>
-          </motion.div>
-        </div>
+                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
+                  <div className="space-y-1.5">
+                    <p className="text-xs font-medium text-[var(--accent-bright)]">
+                      {item.coupleOrSubject} · {item.locationNote}
+                    </p>
+                    <h4 className="font-display text-xl font-medium text-[var(--ink-primary)]">
+                      {item.title}
+                    </h4>
+                    <p className="text-sm text-[var(--ink-secondary)] leading-relaxed line-clamp-2">
+                      {item.summary}
+                    </p>
+                  </div>
 
-        {/* Horizontal Liquid-Glass Category Filter Strip */}
-        <div className="flex items-center gap-2 pb-4 mb-8 border-b border-[var(--rule-hairline)]">
-          <button
-            type="button"
-            onClick={() => filterBarRef.current?.scrollBy({ left: -200, behavior: "smooth" })}
-            aria-label="Scroll categories left"
-            className="md:hidden shrink-0 w-11 h-11 rounded-full liquid-glass-light flex items-center justify-center text-[var(--ink-primary)] active:scale-95 transition-transform"
-          >
-            <ArrowLeft size={16} aria-hidden="true" />
-          </button>
+                  <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--rule-hairline)]">
+                    <Link
+                      href={`/work/${item.slug}`}
+                      className="inline-flex items-center gap-1 min-h-[44px] text-xs font-medium text-[var(--ink-primary)] hover:text-[var(--accent-bright)] transition-colors"
+                    >
+                      <span>Story details</span>
+                      <ArrowUpRight size={14} aria-hidden="true" />
+                    </Link>
 
-          <div
-            ref={filterBarRef}
-            role="tablist"
-            aria-label="Filter projects by category"
-            className="filter-scroll flex-1 min-w-0 flex flex-nowrap items-center gap-2 overflow-x-auto scroll-smooth py-1 [mask-image:linear-gradient(to_right,transparent,black_4%,black_90%,transparent)] sm:[mask-image:none]"
-          >
-            {FILTERS.map((f) => {
-              const count =
-                f.value === "all"
-                  ? WORK_PROJECTS.length
-                  : WORK_PROJECTS.filter((p) => p.categorySlug === f.value).length;
-              const active = filter === f.value;
-              return (
-                <button
-                  key={f.value}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setFilter(f.value)}
-                  className={`relative shrink-0 min-h-[44px] px-4 py-2 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
-                    active
-                      ? "text-white"
-                      : "liquid-glass-light text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] hover:border-[var(--accent-bright)]"
-                  }`}
-                >
-                  {active && (
-                    <motion.span
-                      layoutId="work-filter-pill"
-                      transition={{ type: "spring", stiffness: 360, damping: 34 }}
-                      className="absolute inset-0 rounded-full bg-[#6D28D9]"
-                    />
-                  )}
-                  <span className="relative z-10">
-                    {f.label} <span className={`${active ? "opacity-95 text-white" : "opacity-80"} text-xs ml-1`}>{count}</span>
-                  </span>
-                </button>
-              );
-            })}
+                    {item.youtubeEmbed && (
+                      <button
+                        type="button"
+                        onClick={() => handlePlayEntryFilm(item)}
+                        className="inline-flex items-center gap-1.5 min-h-[44px] px-3 text-xs font-medium text-[var(--accent-bright)] hover:underline"
+                      >
+                        <Film size={14} aria-hidden="true" />
+                        <span>Play film</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </SpotlightCard>
+            ))}
           </div>
-
-          <button
-            type="button"
-            onClick={() => filterBarRef.current?.scrollBy({ left: 200, behavior: "smooth" })}
-            aria-label="Scroll categories right"
-            className="md:hidden shrink-0 w-11 h-11 rounded-full liquid-glass-light flex items-center justify-center text-[var(--ink-primary)] active:scale-95 transition-transform"
-          >
-            <ArrowRight size={16} aria-hidden="true" />
-          </button>
         </div>
-
-        {/* 3D Perspective Coverflow Carousel */}
-        <div className="mb-14">
-          <CoverflowWorkCarousel
-            projects={visibleProjects}
-            onPlayReel={(project) =>
-              setModalItem({
-                title: project.title,
-                brand: project.brand,
-                videoUrl: project.reelUrl,
-                poster: project.poster,
-              })
-            }
-          />
-        </div>
-
-        {/* Calm Borderless Campaign Directory (SSR Crawlability) */}
-        <ul className="pt-6 border-t border-[var(--rule-hairline)] grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2 text-sm">
-          {visibleProjects.map((project) => (
-            <li
-              key={project.slug}
-              className="flex items-center justify-between gap-4 py-1.5 pr-12 md:pr-0 border-b border-[var(--rule-hairline)]"
-            >
-              <Link
-                href={`/work/${project.slug}`}
-                className="inline-flex items-baseline gap-2.5 min-h-[44px] py-2 text-[var(--ink-primary)] hover:text-[var(--accent-bright)] transition-colors truncate"
-              >
-                <span className="text-xs font-medium text-[var(--accent-bright)] shrink-0">
-                  {project.brand}
-                </span>
-                <span className="font-display font-medium truncate">{project.title}</span>
-              </Link>
-              <span className="text-xs text-[var(--ink-secondary)] shrink-0">{project.categoryLabel}</span>
-            </li>
-          ))}
-        </ul>
       </div>
 
-      {/* Native Accessible Video / Showreel Dialog */}
+      {/* Native Accessible YouTube Theater Dialog (Loads on Click Only) */}
       <dialog
         ref={dialogRef}
-        onCancel={(e) => {
-          e.preventDefault();
-          setModalItem(null);
-        }}
-        onClick={(e) => {
-          if (e.target === dialogRef.current) setModalItem(null);
-        }}
-        aria-label={modalItem ? `${modalItem.brand}: ${modalItem.title}` : "Video player"}
-        className="backdrop:bg-black/80 m-auto w-[min(92vw,880px)] rounded-[10px] bg-[var(--bg-surface)] text-[var(--ink-primary)] p-0 border border-[var(--rule-strong)] shadow-2xl"
+        onClose={() => setActiveFilm(null)}
+        aria-label={activeFilm?.title ?? "Cinema film preview"}
+        className="w-[94vw] max-w-4xl m-auto p-0 rounded-[14px] bg-[#141313] text-[#F5F0E6] border border-[#C9A24D]/45 shadow-2xl backdrop:bg-black/80"
       >
-        {modalItem && (
+        {activeFilm && (
           <div className="p-4 sm:p-6 space-y-4">
-            <div className="flex items-center justify-between gap-4 border-b border-[var(--rule-hairline)] pb-3">
+            <div className="flex items-start justify-between gap-4">
               <div>
-                <p className="text-xs font-medium text-[var(--accent-bright)]">
-                  {modalItem.brand}
+                <p className="text-xs font-medium uppercase tracking-[0.14em] text-[#E2BE6B]">
+                  {activeFilm.subtitle}
                 </p>
-                <h3 className="font-display text-lg font-medium text-[var(--ink-primary)]">
-                  {modalItem.title}
+                <h3 className="font-display text-xl sm:text-2xl font-medium text-[#F5F0E6] mt-0.5">
+                  {activeFilm.title}
                 </h3>
               </div>
               <button
                 type="button"
-                onClick={() => setModalItem(null)}
-                aria-label="Close video dialog"
-                className="w-11 h-11 rounded-full border border-[var(--rule-strong)] flex items-center justify-center text-[var(--ink-primary)] hover:bg-[var(--bg-elevated)]"
+                onClick={() => setActiveFilm(null)}
+                aria-label="Close film player"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-[#F5F0E6] flex items-center justify-center shrink-0 transition-colors"
               >
-                <X size={18} strokeWidth={1.6} aria-hidden="true" />
+                <X size={18} aria-hidden="true" />
               </button>
             </div>
 
-            {modalItem.videoUrl ? (
-              <div className="plinth-dark bg-[#111115] rounded-[6px] overflow-hidden">
-                <video
-                  src={modalItem.videoUrl}
-                  poster={modalItem.poster}
-                  controls
-                  playsInline
-                  preload="metadata"
-                  className="w-full max-h-[65vh] mx-auto"
-                />
-              </div>
-            ) : (
-              <div className="rounded-[6px] bg-[var(--bg-elevated)] border border-[var(--rule-hairline)] p-6 sm:p-8 text-center space-y-4">
-                <img
-                  src={modalItem.poster}
-                  alt={modalItem.title}
-                  width={800}
-                  height={450}
-                  className="w-full max-h-[260px] object-cover rounded-[4px] mx-auto"
-                />
-                <p className="text-sm font-medium text-[var(--ink-primary)]">
-                  Master Showreel Video Link Pending [NEEDS CLIENT INPUT]
-                </p>
-                <p className="text-sm text-[var(--ink-secondary)] max-w-md mx-auto">
-                  This dedicated showreel player is wired for your final file or streaming URL. Use the 3D carousel above and click “Watch reel” on GoodScore, Seekho, Brands.live, GoCredit, Vyapar, FatakPay, Bachatt, or Jar to preview live reels.
-                </p>
-              </div>
-            )}
+            <div className="relative aspect-video w-full rounded-[10px] overflow-hidden bg-black border border-white/10">
+              <iframe
+                src={activeFilm.embedUrl}
+                title={activeFilm.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                className="w-full h-full border-0"
+              />
+            </div>
           </div>
         )}
       </dialog>

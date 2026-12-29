@@ -60,30 +60,30 @@ export function ImageTrail({ images, containerRef }: ImageTrailProps) {
       imgIdxRef.current += 1;
       zCounterRef.current = (zCounterRef.current % 40) + 1;
 
-      const tilt = Math.max(-10, Math.min(10, dx * 0.14));
+      const tilt = Math.max(-6, Math.min(6, dx * 0.1));
 
       el.style.cssText = `
         position: absolute;
         left: 0;
         top: 0;
         width: 148px;
-        height: 94px;
+        height: 98px;
         margin-left: -74px;
-        margin-top: -47px;
+        margin-top: -49px;
         border-radius: 8px;
         overflow: hidden;
         pointer-events: none;
         will-change: transform, opacity;
         z-index: ${zCounterRef.current};
-        box-shadow: 0 14px 32px rgba(0,0,0,0.28);
-        border: 1px solid rgba(255,255,255,0.14);
+        box-shadow: 0 14px 32px rgba(24, 21, 18, 0.18);
+        border: 1px solid rgba(201, 162, 77, 0.45);
       `;
 
       const img = document.createElement("img");
       img.src = src;
       img.alt = "";
       img.decoding = "async";
-      img.style.cssText = "width: 100%; height: 100%; object-fit: cover; display: block;";
+      img.style.cssText = "width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block;";
       el.appendChild(img);
       layer.appendChild(el);
 
